@@ -7,7 +7,7 @@ import type { haus } from './haus';
 
 export const hausEn: DeepPartial<typeof haus> = {
   eyebrow: 'The house',
-  title: 'The Bauer house.',
+  title: 'The House of Bauer.',
   titleAccent: 'Since 1925.',
   intro:
     'Modehaus Bauer has been part of Bad Rappenau for more than 100 years. One family, one place and a love of good clothes: this is our story.',
@@ -24,27 +24,27 @@ export const hausEn: DeepPartial<typeof haus> = {
     {
       heading: 'In the middle of town',
       paragraphs: [
-        'Over the years, the tailor’s shop became a fashion store, and the store moved to Bad Rappenau. In 1967 it moved into the house on Kirchplatz, where it still is today. At its core, the town center as it is known today grew up around the store. It now stands in the middle of the pedestrian zone, and for many people it is simply part of the townscape.',
+        'Over the years, the tailor’s shop became a fashion store, and the store moved to Bad Rappenau. In 1967 it settled into the building on Kirchplatz, where it still is today. The heart of today’s town center actually grew up around the store. It now stands in the middle of the pedestrian zone, and for many people it is simply part of the townscape.',
       ],
     },
     {
       heading: 'Frank and Karin Bauer',
       paragraphs: [
-        'Later, Frank Bauer, the founder’s son, took over the business and runs it together with Karin Bauer. Under the two of them it has grown into a fashion house for women and men covering more than 1,000 square meters, with brands they choose with a fine sense of what works. What they have not changed is the way people are advised here: with time, with honesty, and with the understanding that a piece of clothing has to suit the person who wears it.',
+        'Later, Frank Bauer, the founder’s son, took over the business and runs it together with Karin Bauer. Under the two of them it has grown into a fashion house for women and men covering more than 1,000 square meters, with brands they choose with a fine sense of what works. What they have not changed is the way customers are looked after here: with time, with honesty, and with the understanding that a piece of clothing has to suit the person who wears it.',
       ],
     },
     { alt: 'Karin and Frank Bauer', caption: 'Karin and Frank Bauer' },
     {
       heading: 'A hundred years',
       paragraphs: [
-        'A shop lasts a hundred years because of the people who carry it: a team that has known many of its customers for years, and customers whose families have often been coming here for generations.',
+        'A shop lasts a hundred years because of the people behind it: a team that has known many of its customers for years, and customers whose families have often been coming here for generations.',
       ],
     },
     { alt: 'The Modehaus Bauer team at the 100th anniversary', caption: 'The Modehaus Bauer team' },
     {
       heading: 'The third generation',
       paragraphs: [
-        'In February 2027, Antonia Bauer, the founder’s granddaughter, joins the company. With her, the third generation is in the house. The standard stays the one Ferdinand Bauer started with in Bonfeld in 1925: good clothes and honest advice.',
+        'In February 2027, Antonia Bauer, the founder’s granddaughter, joins the company. With her, the third generation joins the family business. The standard remains the one Ferdinand Bauer set in Bonfeld in 1925: good clothes and honest advice.',
       ],
     },
   ],
