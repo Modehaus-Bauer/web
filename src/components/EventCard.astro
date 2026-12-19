@@ -1,0 +1,125 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { dateBadge, formatEventDate, lastDay, type EventEntry } from '../lib/events';
+
+interface Props {
+  event: EventEntry;
+  /** feature: large, with full text (events page) · card: compact (start page, past events) */
+  variant?: 'feature' | 'card';
+}
+
+const { event, variant = 'card' } = Astro.props;
+const { title, time, summary, image, imageAlt, location } = event.data;
+const badge = dateBadge(event);
+const { Content } = variant === 'feature' ? await render(event) : { Content: null };
+const hasBody = variant === 'feature' && (event.body ?? '').trim().length > 0;
+const place = location ?? `${site.name}, ${site.contact.street}`;
+---
+
+<article class:list={['event', `event--${variant}`]} data-event-end={lastDay(event)}>
+  <div class="event__media">
+    <Image src={image} alt={imageAlt ?? title} widths={[480, 720, 1000]} sizes={variant === 'feature' ? '(max-width: 900px) 100vw, 560px' : '(max-width: 700px) 100vw, 400px'} />
+    <time class="event__badge" datetime={event.data.date.toISOString().slice(0, 10)}>
+      <span class="event__badge-day">{badge.day}</span>
+      <span class="event__badge-month">{badge.month}</span>
+    </time>
+  </div>
+  <div class="event__body">
+    <h3 class="event__title">{title}</h3>
+    <p class="event__summary">{summary}</p>
+    {hasBody && Content && <div class="event__text"><Content /></div>}
+    <ul class="event__meta">
+      <li><Icon name="calendar" size={16} strokeWidth={1.8} /> {formatEventDate(event)}</li>
+      {time && <li><Icon name="clock" size={16} strokeWidth={1.8} /> {time}</li>}
+      {variant === 'feature' && <li><Icon name="pin" size={16} strokeWidth={1.8} /> {place}</li>}
+    </ul>
+  </div>
+</article>
+
+<style>
+  .event {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    height: 100%;
+    transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
+  }
+  .event:hover { transform: translateY(-4px); box-shadow: 0 22px 48px -28px rgba(33, 29, 24, 0.4); }
+
+  .event__media { position: relative; overflow: hidden; }
+  .event__media :global(img) {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    transition: transform 1.2s var(--ease);
+  }
+  .event:hover .event__media :global(img) { transform: scale(1.04); }
+
+  .event__badge {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    display: grid;
+    justify-items: center;
+    min-width: 58px;
+    padding: 8px 10px 7px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    line-height: 1;
+    box-shadow: 0 6px 18px -10px rgba(33, 29, 24, 0.5);
+  }
+  .event__badge-day { font-family: var(--font-serif); font-size: 24px; font-weight: 700; }
+  .event__badge-month {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+    margin-top: 5px;
+  }
+
+  .event__body { display: flex; flex-direction: column; flex: 1; padding: 24px 24px 26px; }
+  .event__title { font-size: 21px; margin-bottom: 10px; }
+  .event__summary { color: var(--ink-2); font-size: 15px; line-height: 1.65; margin-bottom: 20px; }
+  .event__text { color: var(--ink-2); font-size: 15px; line-height: 1.7; margin: -8px 0 24px; }
+  .event__text :global(p + p) { margin-top: 0.8em; }
+  .event__meta {
+    list-style: none;
+    margin: auto 0 0;
+    padding: 18px 0 0;
+    border-top: 1px solid var(--line-soft);
+    display: grid;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .event__meta li { display: flex; align-items: center; gap: 9px; }
+  .event__meta :global(svg) { color: var(--accent); flex-shrink: 0; }
+
+  /* Large layout for upcoming events on the events page */
+  .event--feature { flex-direction: row; }
+  .event--feature .event__media { flex: 0 0 46%; }
+  .event--feature .event__media :global(img) { height: 100%; aspect-ratio: auto; min-height: 320px; }
+  .event--feature .event__body { padding: clamp(24px, 3.5vw, 44px); justify-content: center; }
+  .event--feature .event__title { font-size: clamp(24px, 2.6vw, 32px); }
+  .event--feature .event__summary { font-size: 17px; }
+  .event--feature .event__meta { margin-top: 8px; font-size: 15px; }
+
+  /* Past events: quieter */
+  :global(.events-past) .event { background: transparent; }
+  :global(.events-past) .event__media :global(img) { filter: grayscale(0.55); opacity: 0.9; }
+  :global(.events-past) .event:hover .event__media :global(img) { filter: none; opacity: 1; }
+
+  @media (max-width: 860px) {
+    .event--feature { flex-direction: column; }
+    .event--feature .event__media :global(img) { aspect-ratio: 3 / 2; min-height: 0; }
+  }
+</style>

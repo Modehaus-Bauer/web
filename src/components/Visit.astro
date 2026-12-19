@@ -1,0 +1,142 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+
+const { contact, visit } = site;
+---
+
+<section id="besuch" class="section section--alt visit" aria-labelledby="visit-title">
+  <div class="container visit__grid">
+    <div class="visit__info" data-reveal>
+      <p class="eyebrow">{visit.eyebrow}</p>
+      <h2 id="visit-title" class="h2">{visit.title}</h2>
+
+      <dl class="visit__list">
+        <div>
+          <dt><Icon name="pin" size={20} /> Adresse</dt>
+          <dd>{site.name}<br />{contact.street}<br />{contact.zip} {contact.city}</dd>
+        </div>
+        <div>
+          <dt><Icon name="clock" size={20} /> Öffnungszeiten</dt>
+          <dd>
+            <table class="hours">
+              <tbody>
+                {site.openingHours.map((o) => (
+                  <tr><th scope="row">{o.days}</th><td>{o.hours}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </dd>
+        </div>
+        <div>
+          <dt><Icon name="phone" size={20} /> Telefon &amp; E-Mail</dt>
+          <dd>
+            <a href={`tel:${contact.phoneLink}`}>{contact.phone}</a><br />
+            <a href={`mailto:${contact.email}`}>{contact.email}</a>
+          </dd>
+        </div>
+      </dl>
+
+      <div class="visit__actions">
+        <a href={contact.mapsLink} class="btn btn--primary" target="_blank" rel="noopener">Route planen <Icon name="arrow" /></a>
+        {site.social.map((s) => (
+          <a href={s.url} class="visit__social" target="_blank" rel="noopener" aria-label={`${site.name} auf ${s.name}`}>
+            <Icon name={s.name.toLowerCase() as 'instagram' | 'facebook'} size={20} />
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <!-- The map only loads after a click, so no data goes to Google before the visitor agrees -->
+    <div class="map" data-reveal style="--reveal-delay: 120ms" data-map={contact.mapsEmbed}>
+      <div class="map__consent">
+        <Icon name="map" size={34} />
+        <p class="map__title">Karte anzeigen</p>
+        <p class="map__text">Beim Laden der Karte werden Daten an Google übertragen. Mehr dazu in unserer Datenschutzerklärung.</p>
+        <button type="button" class="btn btn--ghost" data-map-load>Google Maps laden</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-map]').forEach((wrap) => {
+    wrap.querySelector('[data-map-load]')?.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = wrap.dataset.map!;
+      iframe.title = 'Standort Modehaus Bauer auf Google Maps';
+      iframe.loading = 'lazy';
+      iframe.referrerPolicy = 'no-referrer-when-downgrade';
+      wrap.replaceChildren(iframe);
+    });
+  });
+</script>
+
+<style>
+  .visit__grid {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: clamp(40px, 6vw, 96px);
+    align-items: stretch;
+  }
+  .visit__list { margin: 40px 0 0; display: grid; gap: 28px; }
+  .visit__list dt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .visit__list dt :global(svg) { color: var(--accent); }
+  .visit__list dd { margin: 0 0 0 30px; color: var(--ink-2); }
+  .visit__list a { text-decoration: none; border-bottom: 1px solid var(--line); }
+  .visit__list a:hover { border-color: var(--accent); }
+  .hours { border-collapse: collapse; }
+  .hours th { font-weight: 400; text-align: left; padding: 0 24px 0 0; }
+  .hours td { padding: 0; }
+
+  .visit__actions { display: flex; align-items: center; gap: 10px; margin-top: 40px; flex-wrap: wrap; }
+  .visit__social {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid var(--ink);
+    display: grid;
+    place-items: center;
+    transition: background-color 0.25s var(--ease), color 0.25s var(--ease);
+  }
+  .visit__social:hover { background: var(--ink); color: #fff; }
+
+  .map {
+    position: relative;
+    min-height: 420px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background:
+      repeating-linear-gradient(0deg, transparent 0 39px, rgba(33, 29, 24, 0.06) 39px 40px),
+      repeating-linear-gradient(90deg, transparent 0 39px, rgba(33, 29, 24, 0.06) 39px 40px),
+      #e8e0d1;
+    display: grid;
+    place-items: center;
+  }
+  .map :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .map__consent {
+    max-width: 340px;
+    text-align: center;
+    background: var(--bg);
+    padding: 32px 28px;
+    border-radius: var(--radius);
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    box-shadow: 0 20px 50px -30px rgba(33, 29, 24, 0.5);
+  }
+  .map__consent :global(svg) { color: var(--accent); }
+  .map__title { font-family: var(--font-serif); font-size: 20px; font-weight: 600; }
+  .map__text { font-size: 14px; color: var(--ink-3); line-height: 1.55; margin-bottom: 8px; }
+
+  @media (max-width: 900px) {
+    .visit__grid { grid-template-columns: 1fr; }
+    .map { min-height: 360px; }
+  }
+</style>

@@ -1,0 +1,22 @@
+{
+  "name": "modehaus-bauer",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@fontsource-variable/work-sans": "^5.3.1",
+    "@fontsource/domine": "^5.3.1",
+    "astro": "^7.5.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.12",
+    "typescript": "^6.0.3"
+  }
+}

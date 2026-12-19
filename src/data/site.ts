@@ -1,0 +1,171 @@
+/**
+ * ─────────────────────────────────────────────────────────────
+ *  Modehaus Bauer: all texts and settings of the website
+ * ─────────────────────────────────────────────────────────────
+ *  Change a text here and it changes everywhere on the site.
+ *  Events live in src/content/events/ (one file per event),
+ *  open positions in src/content/jobs/.
+ *
+ *  Images: replace a file in src/assets/images/ with a photo of the
+ *  same name, or point the import below to a new file.
+ */
+import heroImage from '../assets/images/hero-haus-skizze.png';
+import geschichteHaus from '../assets/images/geschichte-haus.jpg';
+import geschichteFamilie from '../assets/images/geschichte-familie.jpg';
+import storeFlaeche from '../assets/images/store-flaeche.jpg';
+import storeDamen from '../assets/images/store-damen.jpg';
+import storeHerren from '../assets/images/store-herren.jpg';
+import storeDenim from '../assets/images/store-denim.jpg';
+import storeBeratung from '../assets/images/store-beratung.jpg';
+import teamImage from '../assets/images/team.jpg';
+
+export const site = {
+  name: 'Modehaus Bauer',
+  slogan: 'Besonders. Schön. Für Sie.',
+  description:
+    'Modehaus Bauer am Kirchplatz in Bad Rappenau: kuratierte Mode für Damen und Herren, persönliche Beratung und besondere Events. Seit über 100 Jahren.',
+
+  contact: {
+    street: 'Kirchplatz 16',
+    zip: '74906',
+    city: 'Bad Rappenau',
+    phone: '07264 9156-0',
+    phoneLink: '+4972649156-0',
+    email: 'modehaus-bauer@t-online.de',
+    mapsLink: 'https://www.google.com/maps/search/?api=1&query=Modehaus+Bauer+Kirchplatz+16+74906+Bad+Rappenau',
+    mapsEmbed: 'https://www.google.com/maps?q=Kirchplatz+16,+74906+Bad+Rappenau&output=embed',
+  },
+
+  /** Shown in the contact section and the footer */
+  openingHours: [
+    { days: 'Montag – Freitag', hours: '10:00 – 18:00 Uhr' },
+    { days: 'Samstag', hours: '10:00 – 14:00 Uhr' },
+  ],
+
+  social: [
+    { name: 'Instagram', handle: '@modehaus_bauer', url: 'https://www.instagram.com/modehaus_bauer/' },
+    { name: 'Facebook', handle: 'Modehaus Bauer', url: 'https://www.facebook.com/modehausbauer/' },
+  ],
+
+  /* ── Startseite ─────────────────────────────────────────── */
+
+  hero: {
+    eyebrow: 'Bad Rappenau · Seit über 100 Jahren',
+    title: 'Besonders. Schön.',
+    titleAccent: 'Für Sie.',
+    text: 'Kuratierte Mode, persönliche Beratung und ein Haus, in dem man gerne Zeit verbringt. Am Kirchplatz, mitten in Bad Rappenau.',
+    image: heroImage,
+    imageAlt: 'Gezeichnete Ansicht des Modehaus Bauer mit großen Schaufenstern und begrüntem Dach',
+  },
+
+  story: {
+    eyebrow: 'Unsere Geschichte',
+    title: 'Seit über 100 Jahren in Bad Rappenau zu Hause',
+    lead: 'Was vor mehr als einem Jahrhundert am Kirchplatz begann, ist bis heute ein Familienunternehmen geblieben: ein Haus für Mode, für Begegnungen und für Menschen, die sich gerne gut anziehen.',
+    chapters: [
+      {
+        label: 'Gestern',
+        title: 'Ein Haus mit Geschichte',
+        text: 'Modehaus Bauer ist seit über 100 Jahren in Bad Rappenau zu Hause. Generationen von Kundinnen und Kunden haben bei uns ihr Lieblingsstück gefunden, und viele von ihnen kommen bis heute. Darauf sind wir stolz.',
+        image: geschichteHaus,
+        imageAlt: 'Das Modehaus Bauer am Kirchplatz',
+      },
+      {
+        label: 'Heute',
+        title: 'Inhabergeführt, mit kurzen Wegen',
+        text: 'Unser Team aus 15 bis 18 Menschen arbeitet eng zusammen, mit direktem Draht zur Inhaberfamilie. So entstehen klare Entscheidungen, echte Beratung und ein Sortiment, das wir selbst mit Überzeugung tragen würden.',
+        image: geschichteFamilie,
+        imageAlt: 'Die Inhaberfamilie im Modehaus Bauer',
+      },
+    ],
+    facts: [
+      { value: '100+', label: 'Jahre am Kirchplatz' },
+      { value: '1.000\u00a0m²', label: 'Verkaufsfläche' },
+      { value: '25+', label: 'ausgewählte Marken' },
+      { value: '15+', label: 'Menschen im Team' },
+    ],
+  },
+
+  store: {
+    eyebrow: 'Das Haus',
+    title: 'Mehr als 1.000\u00a0m² für Ihren Stil',
+    text: 'Auf über 1.000\u00a0m² führen wir ein individuell zusammengestelltes Sortiment für Damen und Herren. Dazu kommt eine Franchise-Filiale, nur wenige Meter vom Haupthaus entfernt. Bei uns finden Sie Mode, die über das Standardsortiment hinausgeht, und Menschen, die sich Zeit für Sie nehmen.',
+    image: storeFlaeche,
+    imageAlt: 'Blick auf die Verkaufsfläche im Modehaus Bauer',
+    areas: [
+      { title: 'Damen', text: 'Feminine Kollektionen vom Business-Look bis zum Lieblingsteil fürs Wochenende.', image: storeDamen },
+      { title: 'Herren', text: 'Zeitlose Klassiker, moderne Casual-Looks und alles für den besonderen Anlass.', image: storeHerren },
+      { title: 'Denim & Casual', text: 'Die passende Jeans finden: mit Auswahl, Ruhe und ehrlicher Beratung.', image: storeDenim },
+      { title: 'Beratung', text: 'Wir nehmen uns Zeit für Sie, für Ihren Stil und für das Detail.', image: storeBeratung },
+    ],
+  },
+
+  services: {
+    eyebrow: 'Service',
+    title: 'Mehr als Einkaufen',
+    items: [
+      { icon: 'person', title: 'Persönliche Stilberatung', text: 'Individuelle Beratung für Ihren Look, mit Zeit und echtem Interesse an Ihrem Stil.' },
+      { icon: 'scissors', title: 'Änderungsservice', text: 'Wir passen Ihre neuen Lieblingsstücke direkt bei uns im Haus an.' },
+      { icon: 'gift', title: 'Geschenkverpackung', text: 'Auf Wunsch verpacken wir Ihren Einkauf ansprechend zum Verschenken.' },
+      { icon: 'voucher', title: 'Gutscheine', text: 'Der passende Gutschein für jeden Anlass. Erhältlich im Haus oder telefonisch bestellt.' },
+      { icon: 'parking', title: 'Parken', text: 'Zahlreiche Parkplätze in unmittelbarer Nähe zum Haus am Kirchplatz.' },
+    ],
+  },
+
+  brands: {
+    eyebrow: 'Marken',
+    title: 'Ein sorgfältig kuratiertes Sortiment',
+    /** Just names for now; logos can be added later */
+    list: [
+      'Drykorn', 'Rich & Royal', 'Opus', 'Someday', 'Gabba', 'Jack & Jones', 'PME Legend',
+      "Marc O'Polo", 'Les Deux', 'by-bar', 'Cambio', 'Copenhagen', 'Gang', 'Herrlicher',
+      'Lieblingsstück', 'American Vintage', 'JcSophie', 'Street One', 'Monari', 'More & More',
+      'Nowadays', 'Raffaello Rossi', 'Replay', 'Selected Homme', 'Yaya', 'PNTS', 'Brax',
+    ],
+  },
+
+  eventsTeaser: {
+    eyebrow: 'Events',
+    title: 'Neue Kollektionen, besondere Abende',
+    text: 'Mode-Frühstück, VIP-Abend oder Lange Einkaufsnacht: Bei uns gibt es regelmäßig Anlässe, gemeinsam Neues zu entdecken.',
+  },
+
+  jobs: {
+    eyebrow: 'Karriere',
+    title: 'Werden Sie Teil unseres Teams',
+    text: 'Wir sind ein Team aus 15 bis 18 Menschen mit kurzen Wegen und direktem Draht zur Inhaberfamilie. Klare Entscheidungen, echte Mitgestaltung und Eigenverantwortung sind bei uns keine Floskeln.',
+    image: teamImage,
+    imageAlt: 'Das Team des Modehaus Bauer',
+    contact: 'Ansprechpartner: Frank Bauer',
+    noOpenings: 'Aktuell sind alle Stellen besetzt. Initiativbewerbungen sind uns trotzdem jederzeit willkommen.',
+    email: 'jobs@bauer-badrappenau.de',
+  },
+
+  visit: {
+    eyebrow: 'Besuch',
+    title: 'Wir freuen uns auf Sie am Kirchplatz',
+  },
+
+  /* ── Events-Seite ───────────────────────────────────────── */
+
+  eventsPage: {
+    eyebrow: 'Events',
+    title: 'Gemeinsam Mode erleben',
+    text: 'Bei uns ist Einkaufen mehr als ein Termin. Hier finden Sie alle kommenden Veranstaltungen im Modehaus Bauer und einen Blick zurück auf die vergangenen.',
+    upcomingTitle: 'Demnächst',
+    pastTitle: 'Rückblick',
+    empty: 'Gerade sind keine Termine geplant. Auf Instagram erfahren Sie als Erste, wann es weitergeht.',
+  },
+
+  /* ── Rechtliches ────────────────────────────────────────── */
+
+  legal: {
+    /** TODO: fill in before the site goes live */
+    company: 'Modehaus Bauer GmbH',
+    representative: '[Geschäftsführung bitte ergänzen]',
+    register: '[Registergericht und HRB-Nummer bitte ergänzen]',
+    vatId: '[USt-IdNr. bitte ergänzen]',
+  },
+};
+
+export type Site = typeof site;

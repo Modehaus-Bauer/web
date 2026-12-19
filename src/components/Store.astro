@@ -1,0 +1,73 @@
+---
+import { Image } from 'astro:assets';
+import { site } from '../data/site';
+
+const { store } = site;
+---
+
+<section id="haus" class="section section--white store" aria-labelledby="store-title">
+  <div class="container">
+    <div class="store__head" data-reveal>
+      <div>
+        <p class="eyebrow">{store.eyebrow}</p>
+        <h2 id="store-title" class="h2">{store.title}</h2>
+      </div>
+      <p class="body-text">{store.text}</p>
+    </div>
+
+    <figure class="store__wide" data-reveal>
+      <Image src={store.image} alt={store.imageAlt} widths={[768, 1280, 1920]} sizes="(max-width: 1300px) 100vw, 1240px" />
+    </figure>
+
+    <ul class="areas">
+      {store.areas.map((area, i) => (
+        <li class="area" data-reveal style={`--reveal-delay: ${i * 90}ms`}>
+          <div class="area__media">
+            <Image src={area.image} alt="" widths={[400, 600, 800]} sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 300px" />
+          </div>
+          <h3 class="area__title">{area.title}</h3>
+          <p class="area__text">{area.text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .store__head {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(32px, 6vw, 96px);
+    align-items: end;
+    margin-bottom: clamp(40px, 5vw, 64px);
+  }
+  .store__wide { margin: 0; overflow: hidden; }
+  .store__wide :global(img) { width: 100%; aspect-ratio: 21 / 9; object-fit: cover; }
+
+  .areas {
+    list-style: none;
+    margin: clamp(40px, 5vw, 64px) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(16px, 2vw, 28px);
+  }
+  .area__media { overflow: hidden; margin-bottom: 18px; }
+  .area__media :global(img) {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    transition: transform 1.2s var(--ease);
+  }
+  .area:hover .area__media :global(img) { transform: scale(1.04); }
+  .area__title { font-size: 21px; margin-bottom: 8px; }
+  .area__text { color: var(--ink-3); font-size: 15px; line-height: 1.6; }
+
+  @media (max-width: 1000px) {
+    .areas { grid-template-columns: repeat(2, 1fr); row-gap: 40px; }
+  }
+  @media (max-width: 800px) {
+    .store__head { grid-template-columns: 1fr; gap: 20px; }
+    .store__wide :global(img) { aspect-ratio: 4 / 3; }
+  }
+</style>

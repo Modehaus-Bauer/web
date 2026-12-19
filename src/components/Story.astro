@@ -1,0 +1,109 @@
+---
+import { Image } from 'astro:assets';
+import { site } from '../data/site';
+
+const { story } = site;
+---
+
+<section id="geschichte" class="section story" aria-labelledby="story-title">
+  <div class="container">
+    <div class="story__intro" data-reveal>
+      <div>
+        <p class="eyebrow">{story.eyebrow}</p>
+        <h2 id="story-title" class="h2">{story.title}</h2>
+      </div>
+      <p class="lead">{story.lead}</p>
+    </div>
+
+    <div class="story__chapters">
+      {story.chapters.map((chapter, i) => (
+        <article class:list={['chapter', { 'chapter--flip': i % 2 === 1 }]}>
+          <div class="chapter__media" data-reveal>
+            <Image src={chapter.image} alt={chapter.imageAlt} widths={[480, 720, 960]} sizes="(max-width: 900px) 100vw, 46vw" />
+          </div>
+          <div class="chapter__body" data-reveal style="--reveal-delay: 120ms">
+            <p class="chapter__label">{chapter.label}</p>
+            <h3 class="h3 chapter__title">{chapter.title}</h3>
+            <p class="body-text">{chapter.text}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <dl class="facts" data-reveal>
+      {story.facts.map((fact) => (
+        <div class="fact">
+          <dt class="sr-only">{fact.label}</dt>
+          <dd>
+            <span class="fact__value">{fact.value}</span>
+            <span class="fact__label" aria-hidden="true">{fact.label}</span>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<style>
+  .story__intro {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: clamp(32px, 6vw, 96px);
+    align-items: end;
+    padding-bottom: clamp(48px, 7vw, 96px);
+  }
+
+  .story__chapters { display: grid; gap: clamp(56px, 8vw, 120px); }
+
+  .chapter {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(32px, 7vw, 112px);
+    align-items: center;
+  }
+  .chapter--flip .chapter__media { order: 2; }
+  .chapter__media { position: relative; }
+  .chapter__media::after {
+    /* thin offset frame, like a drawn line around the photo */
+    content: '';
+    position: absolute;
+    inset: 18px -18px -18px 18px;
+    border: 1px solid var(--line);
+    z-index: -1;
+  }
+  .chapter--flip .chapter__media::after { inset: 18px 18px -18px -18px; }
+  .chapter__media :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .chapter__body { max-width: 480px; }
+  .chapter__label {
+    font-family: var(--font-serif);
+    font-size: clamp(48px, 6vw, 80px);
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--accent);
+    margin-bottom: 18px;
+  }
+  .chapter__title { margin-bottom: 16px; }
+
+  .facts {
+    margin: clamp(72px, 10vw, 140px) 0 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--line);
+  }
+  .fact { padding: 28px 24px 0 0; }
+  .fact + .fact { padding-left: 24px; border-left: 1px solid var(--line); }
+  .fact dd { margin: 0; display: grid; gap: 6px; }
+  .fact__value { font-family: var(--font-serif); font-size: clamp(32px, 4vw, 52px); font-weight: 600; line-height: 1.1; }
+  .fact__label { color: var(--ink-3); font-size: 15px; }
+
+  @media (max-width: 900px) {
+    .story__intro, .chapter { grid-template-columns: 1fr; }
+    .chapter--flip .chapter__media { order: 0; }
+    .chapter__media { margin-right: 18px; }
+    .chapter__media :global(img) { aspect-ratio: 4 / 3; }
+    .chapter--flip .chapter__media { margin: 0 0 0 18px; }
+    .facts { grid-template-columns: 1fr 1fr; }
+    .fact:nth-child(3) { border-left: 0; padding-left: 0; }
+    .fact:nth-child(n + 3) { border-top: 1px solid var(--line); margin-top: 28px; }
+  }
+</style>

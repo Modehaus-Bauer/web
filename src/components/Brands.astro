@@ -1,0 +1,76 @@
+---
+import { site } from '../data/site';
+
+const { brands } = site;
+// Split the list into two rows that run in opposite directions
+const half = Math.ceil(brands.list.length / 2);
+const rows = [brands.list.slice(0, half), brands.list.slice(half)];
+---
+
+<section id="marken" class="section section--alt brands" aria-labelledby="brands-title">
+  <div class="container">
+    <div class="section-head section-head--center" data-reveal>
+      <p class="eyebrow">{brands.eyebrow}</p>
+      <h2 id="brands-title" class="h2">{brands.title}</h2>
+    </div>
+  </div>
+
+  <ul class="sr-only">
+    {brands.list.map((b) => <li>{b}</li>)}
+  </ul>
+
+  <div class="marquee" aria-hidden="true" data-reveal>
+    {rows.map((row, i) => (
+      <div class:list={['marquee__row', { 'marquee__row--reverse': i === 1 }]}>
+        <div class="marquee__track">
+          {[...row, ...row].map((name) => (
+            <span class="marquee__item">{name}</span>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .brands { overflow: hidden; }
+  .marquee {
+    display: grid;
+    gap: clamp(12px, 2vw, 24px);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .marquee__row { overflow: hidden; }
+  .marquee__track {
+    display: flex;
+    width: max-content;
+    animation: marquee 70s linear infinite;
+  }
+  .marquee__row--reverse .marquee__track { animation-direction: reverse; animation-duration: 80s; }
+  .marquee:hover .marquee__track { animation-play-state: paused; }
+  .marquee__item {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-serif);
+    font-size: clamp(26px, 3.6vw, 46px);
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--ink);
+    padding-inline: clamp(20px, 2.4vw, 36px);
+    transition: color 0.3s var(--ease);
+  }
+  .marquee__item::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-left: clamp(40px, 4.8vw, 72px);
+  }
+  .marquee__row--reverse .marquee__item { color: var(--ink-3); font-weight: 500; }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee__track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; }
+  }
+</style>

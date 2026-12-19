@@ -1,0 +1,69 @@
+---
+import EventCard from './EventCard.astro';
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { getEvents } from '../lib/events';
+import { url } from '../lib/url';
+
+const SHOW = 3;
+const { upcoming } = await getEvents();
+// A few extra are rendered hidden, in case some are already over when the page is opened
+const items = upcoming.slice(0, SHOW + 3);
+const { eventsTeaser: t } = site;
+---
+
+<section id="events" class="section section--white teaser" aria-labelledby="teaser-title">
+  <div class="container">
+    <div class="teaser__head" data-reveal>
+      <div class="section-head">
+        <p class="eyebrow">{t.eyebrow}</p>
+        <h2 id="teaser-title" class="h2">{t.title}</h2>
+        <p>{t.text}</p>
+      </div>
+      <a href={url('events/')} class="link-arrow">Alle Events & Rückblick <Icon name="arrow" /></a>
+    </div>
+
+    <ul class="teaser__grid" data-events-upcoming data-limit={SHOW} hidden={items.length === 0}>
+      {items.map((event, i) => (
+        <li data-event-item hidden={i >= SHOW} data-reveal style={`--reveal-delay: ${i * 90}ms`}>
+          <EventCard event={event} />
+        </li>
+      ))}
+    </ul>
+    <p class="teaser__empty" data-events-empty hidden={items.length > 0}>{site.eventsPage.empty}</p>
+  </div>
+</section>
+
+<script>
+  import '../scripts/events-fixup';
+</script>
+
+<style>
+  .teaser__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: clamp(36px, 5vw, 56px);
+  }
+  .teaser__head .section-head { margin-bottom: 0; }
+  .teaser__grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .teaser__grid[hidden], .teaser__grid > [hidden] { display: none; }
+  .teaser__empty {
+    padding: 32px;
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+    color: var(--ink-3);
+    text-align: center;
+  }
+  @media (max-width: 1000px) { .teaser__grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) { .teaser__grid { grid-template-columns: 1fr; } }
+</style>

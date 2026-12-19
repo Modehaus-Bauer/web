@@ -1,0 +1,27 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { site } from '../data/site';
+const { contact, legal } = site;
+---
+
+<Legal title="Impressum">
+  <p class="todo">Entwurf: Bitte vor dem Livegang prüfen und ergänzen.</p>
+
+  <h2>Angaben gemäß § 5 DDG</h2>
+  <p>{legal.company}<br />{contact.street}<br />{contact.zip} {contact.city}</p>
+
+  <h2>Vertreten durch</h2>
+  <p>{legal.representative}</p>
+
+  <h2>Kontakt</h2>
+  <p>Telefon: {contact.phone}<br />E-Mail: <a href={`mailto:${contact.email}`}>{contact.email}</a></p>
+
+  <h2>Registereintrag</h2>
+  <p>{legal.register}</p>
+
+  <h2>Umsatzsteuer-ID</h2>
+  <p>{legal.vatId}</p>
+
+  <h2>Verbraucherstreitbeilegung</h2>
+  <p>Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+</Legal>

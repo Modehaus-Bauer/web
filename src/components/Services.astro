@@ -1,0 +1,69 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+
+const { services } = site;
+type IconName = 'person' | 'scissors' | 'gift' | 'voucher' | 'parking';
+---
+
+<section id="service" class="section services" aria-labelledby="services-title">
+  <div class="container">
+    <div class="section-head section-head--center" data-reveal>
+      <p class="eyebrow">{services.eyebrow}</p>
+      <h2 id="services-title" class="h2">{services.title}</h2>
+    </div>
+
+    <ul class="services__grid">
+      {services.items.map((item, i) => (
+        <li class="service" data-reveal style={`--reveal-delay: ${i * 70}ms`}>
+          <span class="service__icon"><Icon name={item.icon as IconName} size={26} /></span>
+          <h3 class="service__title">{item.title}</h3>
+          <p class="service__text">{item.text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .services__grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+  }
+  .service {
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 8px;
+    padding: 30px 24px 32px;
+    transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease), border-color 0.4s var(--ease);
+  }
+  .service:hover {
+    transform: translateY(-4px);
+    border-color: var(--line);
+    box-shadow: 0 18px 40px -24px rgba(33, 29, 24, 0.35);
+  }
+  .service__icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    margin-bottom: 22px;
+  }
+  .service__title { font-size: 19px; margin-bottom: 10px; }
+  .service__text { color: var(--ink-3); font-size: 15px; line-height: 1.65; }
+
+  @media (max-width: 1200px) { .services__grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 800px) { .services__grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 540px) {
+    .services__grid { grid-template-columns: 1fr; }
+    .service { text-align: center; }
+    .service__icon { margin-inline: auto; }
+  }
+</style>

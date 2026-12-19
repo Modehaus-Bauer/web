@@ -1,0 +1,136 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+
+const { jobs: j } = site;
+const jobs = (await getCollection('jobs')).filter((job) => !job.data.draft).sort((a, b) => a.data.order - b.data.order);
+const rendered = await Promise.all(jobs.map(async (job) => ({ job, Content: (await render(job)).Content })));
+---
+
+<section id="karriere" class="section jobs" aria-labelledby="jobs-title">
+  <div class="container">
+    <div class="jobs__intro">
+      <div data-reveal>
+        <p class="eyebrow">{j.eyebrow}</p>
+        <h2 id="jobs-title" class="h2">{j.title}</h2>
+        <p class="body-text jobs__text">{j.text}</p>
+      </div>
+      <div class="jobs__media" data-reveal style="--reveal-delay: 120ms">
+        <Image src={j.image} alt={j.imageAlt} widths={[600, 900, 1200]} sizes="(max-width: 900px) 100vw, 600px" />
+      </div>
+    </div>
+
+    {rendered.length > 0 ? (
+      <div class="jobs__list">
+        {rendered.map(({ job, Content }) => (
+          <details class="job" data-reveal>
+            <summary>
+              <div class="job__head">
+                <p class="job__meta">{job.data.meta}</p>
+                <h3 class="job__title">{job.data.title}</h3>
+                <p class="job__summary">{job.data.summary}</p>
+              </div>
+              <span class="job__toggle" aria-hidden="true"><Icon name="plus" size={20} /></span>
+              <span class="sr-only">Details anzeigen</span>
+            </summary>
+            <div class="job__content">
+              <Content />
+              <div class="job__actions">
+                <a class="btn btn--accent" href={`mailto:${job.data.applyEmail}?subject=${encodeURIComponent('Bewerbung ' + job.data.title)}`}>
+                  Jetzt bewerben <Icon name="arrow" />
+                </a>
+                <p class="job__contact">{j.contact} · <a href={`mailto:${job.data.applyEmail}`}>{job.data.applyEmail}</a></p>
+              </div>
+            </div>
+          </details>
+        ))}
+      </div>
+    ) : (
+      <p class="jobs__none">{j.noOpenings} <a href={`mailto:${j.email}`}>{j.email}</a></p>
+    )}
+  </div>
+</section>
+
+<style>
+  .jobs__intro {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(32px, 6vw, 96px);
+    align-items: center;
+    margin-bottom: clamp(40px, 5vw, 64px);
+  }
+  .jobs__text { margin-top: 22px; max-width: 52ch; }
+  .jobs__media :global(img) { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+
+  .job {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .job summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    gap: 24px;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: clamp(24px, 3.5vw, 40px);
+  }
+  .job summary::-webkit-details-marker { display: none; }
+  .job__meta { color: var(--accent-text); font-size: 13px; font-weight: 600; letter-spacing: 0.04em; margin-bottom: 8px; }
+  .job__title { font-size: clamp(22px, 2.4vw, 28px); margin-bottom: 12px; }
+  .job__summary { color: var(--ink-2); max-width: 70ch; font-size: 16px; }
+  .job__toggle {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    transition: transform 0.4s var(--ease), background-color 0.3s var(--ease), color 0.3s var(--ease);
+  }
+  .job summary:hover .job__toggle { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .job[open] .job__toggle { transform: rotate(45deg); }
+
+  .job__content {
+    padding: 0 clamp(24px, 3.5vw, 40px) clamp(24px, 3.5vw, 40px);
+    color: var(--ink-2);
+    font-size: 15.5px;
+    columns: 2 340px;
+    column-gap: 56px;
+  }
+  .job__content :global(h3) { font-size: 18px; margin: 0 0 12px; color: var(--ink); break-after: avoid; }
+  .job__content :global(h3:not(:first-child)) { margin-top: 28px; }
+  .job__content :global(p) { margin-bottom: 8px; }
+  .job__content :global(strong) { color: var(--accent-text); font-weight: 600; }
+  .job__content :global(ul) { margin: 0 0 16px; padding-left: 18px; }
+  .job__content :global(li) { margin-bottom: 4px; break-inside: avoid; }
+  .job__content :global(li::marker) { color: var(--accent); }
+  .job__actions {
+    column-span: all;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px 28px;
+    margin-top: 28px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line-soft);
+  }
+  .job__contact { color: var(--muted); font-size: 14px; }
+  .jobs__none { color: var(--ink-3); }
+
+  .job__head { flex: 1; min-width: 0; }
+
+  @media (max-width: 900px) {
+    .jobs__intro { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .job summary { position: relative; }
+    .job__head { padding-right: 0; }
+    .job__meta, .job__title { padding-right: 52px; }
+    .job__toggle { position: absolute; top: 22px; right: 22px; width: 40px; height: 40px; }
+  }
+</style>
