@@ -19,15 +19,15 @@ export const haus = {
       marker: '1925',
       title: 'Der Anfang',
       text: [
-        'Im Jahr 1925 macht sich der Schneidermeister Ferdinand Bauer in Bonfeld selbstständig, dem heutigen Bad Rappenauer Stadtteil. Damit beginnt eine Geschichte, die bis heute in der Familie weitergeschrieben wird.',
-        'Von Anfang an steht dabei im Mittelpunkt, was uns bis heute wichtig ist: gute Ware, ehrliche Beratung und Kundinnen und Kunden, die man beim Namen kennt.',
+        'Im Jahr 1925 macht sich der Schneidermeister Ferdinand Bauer in Bonfeld selbstständig, heute ein Stadtteil von Bad Rappenau. Damit beginnt eine Geschichte, die bis heute in der Familie weitergeschrieben wird.',
+        'Von Anfang an steht dabei im Mittelpunkt, was uns bis heute wichtig ist: gutes Handwerk, ehrliche Beratung und Kundinnen und Kunden, die man beim Namen kennt.',
       ],
     },
     {
       marker: '1967',
-      title: 'Mitten in der Stadt',
+      title: 'Mitten in Bad Rappenau',
       text: [
-        'Aus der Schneiderei des Gründers wird über die Jahrzehnte ein Modehaus. Das Geschäft zieht nach Bad Rappenau, und 1967 bezieht es seinen Platz in der Fußgängerzone, wo es bis heute zu Hause ist.',
+        'Aus der Schneiderei des Gründers wird über die Jahrzehnte ein Modehaus. Später zieht das Geschäft in die Kurstadt, und 1967 bezieht es seinen heutigen Platz in der Fußgängerzone, mitten in Bad Rappenau.',
         'Die Mode ändert sich, die Wünsche der Kundschaft auch, und das Haus geht mit der Zeit. Was bleibt, ist der Gedanke eines Familienbetriebs: kurze Wege, persönliche Verantwortung und der Anspruch, dass man sich bei uns wohlfühlt.',
       ],
     },
