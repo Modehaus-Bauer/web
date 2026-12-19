@@ -70,7 +70,7 @@ export const site = {
     city: 'Bad Rappenau',
     phone: '07264 9156-0',
     phoneLink: '+4972649156-0',
-    email: 'modehaus-bauer@t-online.de',
+    email: 'info@bauer-badrappenau.de',
     mapsLink: 'https://www.google.com/maps/search/?api=1&query=Modehaus+Bauer+Kirchplatz+16+74906+Bad+Rappenau',
     mapsEmbed: 'https://www.google.com/maps?q=Kirchplatz+16,+74906+Bad+Rappenau&output=embed',
   },
