@@ -23,7 +23,7 @@ const instagram = site.social.find((s) => s.name === 'Instagram');
     <div class="container">
       <div class="list-head">
         <h2 id="upcoming-title" class="h2">{p.upcomingTitle}</h2>
-        <span class="list-head__count" data-upcoming-count>{upcoming.length} {upcoming.length === 1 ? 'Termin' : 'Termine'}</span>
+        <span class="list-head__count" data-upcoming-count>{upcoming.length} {upcoming.length === 1 ? 'Event' : 'Events'}</span>
       </div>
 
       <ul class="upcoming__list" data-events-upcoming hidden={upcoming.length === 0}>
@@ -62,7 +62,7 @@ const instagram = site.social.find((s) => s.name === 'Instagram');
   // Keep the counter in step if the script above moved an event to the past
   const count = document.querySelectorAll('[data-events-upcoming] [data-event-item]').length;
   const el = document.querySelector('[data-upcoming-count]');
-  if (el) el.textContent = `${count} ${count === 1 ? 'Termin' : 'Termine'}`;
+  if (el) el.textContent = `${count} ${count === 1 ? 'Event' : 'Events'}`;
 </script>
 
 <style>

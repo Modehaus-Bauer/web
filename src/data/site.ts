@@ -243,7 +243,7 @@ export const site = {
     text: 'Bei uns ist Einkaufen mehr als ein Termin. Hier finden Sie alle kommenden Veranstaltungen im Modehaus Bauer und einen Blick zurück auf die vergangenen.',
     upcomingTitle: 'Demnächst',
     pastTitle: 'Rückblick',
-    empty: 'Gerade sind keine Termine geplant. Auf Instagram erfahren Sie als Erste, wann es weitergeht.',
+    empty: 'Gerade sind keine Events geplant. Auf Instagram erfahren Sie als Erste, wann es weitergeht.',
   },
 
   /* ── Rechtliches ────────────────────────────────────────── */
