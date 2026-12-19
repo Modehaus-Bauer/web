@@ -2,7 +2,7 @@
 export const navigation = [
   { label: 'Geschichte', href: '#geschichte' },
   { label: 'Das Haus', href: '#haus' },
-  { label: 'Marken', href: '#marken' },
+  { label: 'Marken', href: 'marken/' },
   { label: 'Service', href: '#service' },
   { label: 'Events', href: 'events/' },
   { label: 'Gutschein', href: 'gutschein/' },

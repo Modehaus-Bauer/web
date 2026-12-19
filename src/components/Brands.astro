@@ -1,31 +1,18 @@
 ---
 import { site } from '../data/site';
-import { getImage } from 'astro:assets';
-import { brandLogo } from '../lib/brands';
+import { brandLogoImage } from '../lib/brands';
+import { url } from '../lib/url';
+import Icon from './Icon.astro';
 
 const { brands } = site;
 // Split the list into two rows that run in opposite directions
 const half = Math.ceil(brands.list.length / 2);
 const rows = [brands.list.slice(0, half), brands.list.slice(half)];
 
-/** Logos come in very different shapes. Tall ones get a bit more height, long thin ones a bit less, so all look equally heavy. */
-const items = await Promise.all(
-  brands.list.map(async (name) => {
-    const file = brandLogo(name);
-    if (!file) return { name, logo: undefined, scale: '1' };
-    const ratio = file.width / file.height;
-    const scale = Math.min(1.6, Math.max(0.8, Math.sqrt(4.5 / ratio)));
-    // SVGs are used as they are; pixel logos are scaled down to a sharp but small file
-    const logo = file.format === 'svg'
-      ? { src: file.src, width: file.width, height: file.height }
-      : await getImage({ src: file, height: Math.min(file.height, 140), format: 'webp' }).then((img) => ({
-          src: img.src,
-          width: Number(img.attributes.width),
-          height: Number(img.attributes.height),
-        }));
-    return { name, logo, scale: scale.toFixed(2) };
-  }),
-);
+const items = await Promise.all(brands.list.map(async (name) => {
+  const logo = await brandLogoImage(name);
+  return { name, logo, scale: logo?.scale ?? '1' };
+}));
 const byName = new Map(items.map((i) => [i.name, i]));
 ---
 
@@ -61,10 +48,15 @@ const byName = new Map(items.map((i) => [i.name, i]));
       </div>
     ))}
   </div>
+
+  <div class="container brands__more">
+    <a href={url('marken/')} class="link-arrow">{brands.allLink} <Icon name="arrow" /></a>
+  </div>
 </section>
 
 <style>
   .brands { overflow: hidden; }
+  .brands__more { display: flex; justify-content: center; margin-top: clamp(28px, 4vw, 44px); }
   .marquee {
     display: grid;
     gap: clamp(12px, 2vw, 24px);

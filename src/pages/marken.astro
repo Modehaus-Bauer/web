@@ -1,0 +1,132 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+import { brandLogoImage } from '../lib/brands';
+
+const p = site.brandsPage;
+const brands = await Promise.all(
+  site.brands.items.map(async (b) => ({ ...b, logo: await brandLogoImage(b.name) })),
+);
+const groups = [
+  { id: 'damen', title: p.damen, items: brands.filter((b) => b.gender.includes('damen')) },
+  { id: 'herren', title: p.herren, items: brands.filter((b) => b.gender.includes('herren')) },
+];
+---
+
+<Base title="Marken" description="Die Marken im Modehaus Bauer in Bad Rappenau, für Damen und Herren: von Drykorn und Marc O'Polo bis Brax und Replay.">
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">{p.eyebrow}</p>
+      <h1 class="h1 page-hero__title">{p.title}</h1>
+      <p class="page-hero__text">{p.text}</p>
+      <nav class="brand-filter" aria-label="Zu den Abteilungen springen">
+        {groups.map((g) => <a href={`#${g.id}`}>{g.title} <span>{g.items.length}</span></a>)}
+      </nav>
+    </div>
+  </section>
+
+  {groups.map((g, gi) => (
+    <section id={g.id} class:list={['section', 'brand-group', { 'section--alt': gi === 1 }]} aria-labelledby={`${g.id}-title`}>
+      <div class="container">
+        <div class="brand-group__head">
+          <h2 id={`${g.id}-title`} class="h2">{g.title}</h2>
+          <span class="brand-group__count">{g.items.length} Marken</span>
+        </div>
+        <ul class="brand-grid">
+          {g.items.map((b, i) => (
+            <li class="brand-tile" data-reveal style={`--reveal-delay: ${(i % 5) * 50}ms`}>
+              <div class="brand-tile__logo">
+                {b.logo ? (
+                  <img src={b.logo.src} width={b.logo.width} height={b.logo.height} alt={b.name} loading="lazy" decoding="async" style={`--logo-scale: ${b.logo.scale}`} />
+                ) : (
+                  <span class="brand-tile__name">{b.name}</span>
+                )}
+              </div>
+              {b.description && <p class="brand-tile__desc">{b.description}</p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+
+  <section class="section brands-note">
+    <div class="container">
+      <p>{p.note} <a href={`tel:${site.contact.phoneLink}`}>{site.contact.phone}</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .brand-filter { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
+  .brand-filter a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 0 20px;
+    border: 1px solid var(--ink);
+    border-radius: var(--radius);
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.25s var(--ease), color 0.25s var(--ease);
+  }
+  .brand-filter a:hover { background: var(--ink); color: #fff; }
+  .brand-filter span { font-size: 13px; font-weight: 500; opacity: 0.7; }
+
+  .brand-group { scroll-margin-top: 80px; }
+  .brand-group__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 20px;
+    margin-bottom: clamp(24px, 3.5vw, 40px);
+    border-bottom: 1px solid var(--line);
+  }
+  .brand-group__count { color: var(--ink-3); font-size: 15px; }
+
+  .brand-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: clamp(10px, 1.4vw, 16px);
+  }
+  .brand-tile {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    justify-items: center;
+    gap: 10px;
+    min-height: 150px;
+    padding: 24px 18px 18px;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+    text-align: center;
+  }
+  .brand-tile__logo { display: grid; place-items: center; width: 100%; min-height: 70px; }
+  .brand-tile__logo img {
+    height: calc(30px * var(--logo-scale, 1));
+    width: auto;
+    max-width: 85%;
+    object-fit: contain;
+    filter: brightness(0);
+    opacity: 0.85;
+  }
+  .brand-tile__name { font-family: var(--font-serif); font-size: 22px; font-weight: 600; }
+  .brand-tile__desc { font-size: 13px; color: var(--ink-3); letter-spacing: 0.02em; }
+
+  .brands-note { padding-block: clamp(40px, 5vw, 64px); }
+  .brands-note p { max-width: 70ch; color: var(--ink-2); }
+
+  @media (max-width: 1100px) { .brand-grid { grid-template-columns: repeat(4, 1fr); } }
+  @media (max-width: 800px) { .brand-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 560px) {
+    .brand-grid { grid-template-columns: repeat(2, 1fr); }
+    .brand-tile { min-height: 120px; padding: 18px 12px 14px; }
+    .brand-tile__logo img { height: calc(24px * var(--logo-scale, 1)); }
+  }
+</style>

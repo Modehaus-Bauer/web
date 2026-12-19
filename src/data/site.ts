@@ -19,6 +19,45 @@ import storeDenim from '../assets/images/store-denim.jpg';
 import storeBeratung from '../assets/images/store-beratung.jpg';
 import teamImage from '../assets/images/team.jpg';
 
+type Department = 'damen' | 'herren';
+interface Brand {
+  name: string;
+  gender: Department[];
+  /** Optional short line shown under the logo on /marken/ */
+  description?: string;
+}
+
+/** All brands. Change the list here; the start page and /marken/ follow. */
+const brands: Brand[] = [
+  { name: 'Drykorn', gender: ['damen', 'herren'] },
+  { name: 'Rich & Royal', gender: ['damen'] },
+  { name: 'Opus', gender: ['damen'] },
+  { name: 'Someday', gender: ['damen'] },
+  { name: 'Gabba', gender: ['herren'], description: 'Jeans aus Dänemark' },
+  { name: 'Jack & Jones', gender: ['herren'] },
+  { name: 'PME Legend', gender: ['herren'] },
+  { name: "Marc O'Polo", gender: ['damen', 'herren'] },
+  { name: 'Les Deux', gender: ['herren'] },
+  { name: 'by-bar', gender: ['damen'] },
+  { name: 'Cambio', gender: ['damen'], description: 'Hosen' },
+  { name: 'Copenhagen', gender: ['damen'], description: 'Schuhe' },
+  { name: 'Gang', gender: ['damen'], description: 'Hosen' },
+  { name: 'Herrlicher', gender: ['damen', 'herren'], description: 'Denim' },
+  { name: 'Lieblingsstück', gender: ['damen'] },
+  { name: 'American Vintage', gender: ['damen', 'herren'] },
+  { name: 'JcSophie', gender: ['damen'] },
+  { name: 'Street One', gender: ['damen'] },
+  { name: 'Monari', gender: ['damen'] },
+  { name: 'More & More', gender: ['damen'] },
+  { name: 'Nowadays', gender: ['herren'], description: 'Strick' },
+  { name: 'Raffaello Rossi', gender: ['damen'], description: 'Hosen' },
+  { name: 'Replay', gender: ['damen', 'herren'], description: 'Denim' },
+  { name: 'Selected Homme', gender: ['herren'] },
+  { name: 'Yaya', gender: ['damen'] },
+  { name: 'PNTS', gender: ['damen'], description: 'Hosen' },
+  { name: 'Brax', gender: ['damen', 'herren'], description: 'Hosen' },
+];
+
 export const site = {
   name: 'Modehaus Bauer',
   slogan: 'Besonders. Schön. Für Sie.',
@@ -128,13 +167,23 @@ export const site = {
   brands: {
     eyebrow: 'Marken',
     title: 'Ein sorgfältig kuratiertes Sortiment',
-    /** Brand names; the logo files live in src/assets/brands/ (see the README there) */
-    list: [
-      'Drykorn', 'Rich & Royal', 'Opus', 'Someday', 'Gabba', 'Jack & Jones', 'PME Legend',
-      "Marc O'Polo", 'Les Deux', 'by-bar', 'Cambio', 'Copenhagen', 'Gang', 'Herrlicher',
-      'Lieblingsstück', 'American Vintage', 'JcSophie', 'Street One', 'Monari', 'More & More',
-      'Nowadays', 'Raffaello Rossi', 'Replay', 'Selected Homme', 'Yaya', 'PNTS', 'Brax',
-    ],
+    allLink: 'Alle Marken ansehen',
+    /** The brands we carry, in the order of the logo band on the start page.
+     *  gender: which departments carry the brand (a brand in both shows up twice on /marken/).
+     *  Logo files live in src/assets/brands/ (see the README there). */
+    items: brands,
+    list: brands.map((b) => b.name),
+  },
+
+  /* ── Marken-Seite ───────────────────────────────────────── */
+
+  brandsPage: {
+    eyebrow: 'Marken',
+    title: 'Unsere Marken',
+    text: 'Wir kaufen jede Saison mit Sorgfalt ein: Labels, die wir selbst gerne tragen, ausgewählt für Qualität, Passform und Stil. Hier finden Sie die Marken, die Sie bei uns im Haus entdecken können.',
+    damen: 'Damen',
+    herren: 'Herren',
+    note: 'Nicht jede Marke führen wir in jeder Saison in allen Größen und Linien. Fragen Sie gerne nach, wir beraten Sie persönlich.',
   },
 
   voucher: {
