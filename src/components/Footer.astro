@@ -3,10 +3,7 @@ import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import { site } from '../data/site';
 import { url } from '../lib/url';
-import { footerPages } from '../data/navigation';
 
-/** "#x" links point at sections of the start page, so they get the start page address in front */
-const pageHref = (h: string) => (h.startsWith('#') ? `${url('')}${h}` : url(h));
 
 const year = new Date().getFullYear();
 const { contact } = site;
@@ -45,13 +42,6 @@ const { contact } = site;
           ))}
         </div>
       </div>
-
-      <nav aria-labelledby="footer-pages-title">
-        <h2 id="footer-pages-title" class="site-footer__title">Seiten</h2>
-        <ul class="site-footer__list site-footer__pages">
-          {footerPages.map((p) => <li><a href={pageHref(p.href)}>{p.label}</a></li>)}
-        </ul>
-      </nav>
     </div>
 
     <div class="site-footer__bottom">
@@ -74,7 +64,7 @@ const { contact } = site;
   }
   .site-footer__grid {
     display: grid;
-    grid-template-columns: 1.3fr 1fr 1fr 1.1fr 0.9fr;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
     gap: 40px;
   }
   .site-footer__title {
@@ -88,7 +78,6 @@ const { contact } = site;
   }
   .site-footer__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
   .site-footer__list span { color: #fff; }
-  .site-footer__pages { gap: 4px; }
   .site-footer a { text-decoration: none; }
   .site-footer a:hover { color: var(--accent); }
   .site-footer__social { display: flex; gap: 10px; margin-top: 18px; }
@@ -113,10 +102,6 @@ const { contact } = site;
   }
   .site-footer__bottom nav { display: flex; gap: 24px; }
 
-  @media (max-width: 1100px) {
-    .site-footer__grid { grid-template-columns: repeat(3, 1fr); }
-    .site-footer__brand { grid-column: 1 / -1; }
-  }
   @media (max-width: 900px) {
     .site-footer__grid { grid-template-columns: 1fr 1fr; }
     .site-footer__brand { grid-column: 1 / -1; }
