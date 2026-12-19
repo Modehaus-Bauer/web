@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import { site } from '../data/site';
+import { url } from '../lib/url';
 
 const { contact, visit } = site;
 ---
@@ -10,6 +11,8 @@ const { contact, visit } = site;
     <div class="visit__info" data-reveal>
       <p class="eyebrow">{visit.eyebrow}</p>
       <h2 id="visit-title" class="h2">{visit.title}</h2>
+
+      <p class="open-now" data-open-now hidden><span class="open-now__dot" aria-hidden="true"></span><span data-open-now-text></span></p>
 
       <dl class="visit__list">
         <div>
@@ -39,6 +42,7 @@ const { contact, visit } = site;
 
       <div class="visit__actions">
         <a href={contact.mapsLink} class="btn btn--primary" target="_blank" rel="noopener">Route planen <Icon name="arrow" /></a>
+        <a href={`tel:${contact.phoneLink}`} class="btn btn--ghost">Anrufen <Icon name="phone" /></a>
         {site.social.map((s) => (
           <a href={s.url} class="visit__social" target="_blank" rel="noopener" aria-label={`${site.name} auf ${s.name}`}>
             <Icon name={s.name.toLowerCase() as 'instagram' | 'facebook' | 'linkedin'} size={20} />
@@ -49,17 +53,32 @@ const { contact, visit } = site;
 
     <!-- The map only loads after a click, so no data goes to Google before the visitor agrees -->
     <div class="map" data-reveal style="--reveal-delay: 120ms" data-map={contact.mapsEmbed}>
+      <!-- A quiet drawn preview (made here, nothing loaded from outside) -->
+      <svg class="map__sketch" viewBox="0 0 600 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-linecap="round">
+          <path d="M-20 300 C 120 280, 220 250, 330 230 S 520 190, 640 150" stroke-width="22" opacity="0.5" />
+          <path d="M150 -20 C 170 90, 200 170, 250 240 S 330 360, 360 450" stroke-width="16" opacity="0.45" />
+          <path d="M-20 120 C 90 130, 160 150, 210 170" stroke-width="10" opacity="0.35" />
+          <path d="M400 -20 C 395 70, 380 140, 360 215" stroke-width="10" opacity="0.35" />
+          <path d="M330 232 C 420 260, 500 320, 620 360" stroke-width="10" opacity="0.35" />
+          <path d="M40 420 C 80 360, 120 330, 175 300" stroke-width="8" opacity="0.3" />
+        </g>
+      </svg>
+      <span class="map__pin" aria-hidden="true"><Icon name="pin" size={26} /></span>
       <div class="map__consent">
-        <Icon name="map" size={34} />
-        <p class="map__title">Karte anzeigen</p>
-        <p class="map__text">Beim Laden der Karte werden Daten an Google übertragen. Mehr dazu in unserer Datenschutzerklärung.</p>
-        <button type="button" class="btn btn--ghost" data-map-load>Google Maps laden</button>
+        <p class="map__title">Kirchplatz 16, Bad Rappenau</p>
+        <p class="map__text">Ein Klick lädt die Karte von Google Maps. Dabei werden Daten an Google übertragen, mehr dazu in der <a href={url('datenschutz/')}>Datenschutzerklärung</a>.</p>
+        <button type="button" class="btn btn--ghost" data-map-load>Karte anzeigen <Icon name="map" /></button>
       </div>
     </div>
   </div>
 </section>
 
 <script>
+  import { initOpenNow } from '../scripts/open-now';
+  import { site } from '../data/site';
+  initOpenNow(site.openingHours);
+
   document.querySelectorAll<HTMLElement>('[data-map]').forEach((wrap) => {
     wrap.querySelector('[data-map-load]')?.addEventListener('click', () => {
       const iframe = document.createElement('iframe');
@@ -91,9 +110,24 @@ const { contact, visit } = site;
   .visit__list dd { margin: 0 0 0 30px; color: var(--ink-2); }
   .visit__list a { text-decoration: none; border-bottom: 1px solid var(--line); }
   .visit__list a:hover { border-color: var(--accent); }
+  .open-now {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 22px;
+    padding: 6px 14px 6px 12px;
+    border-radius: 999px;
+    background: var(--bg);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+  .open-now[hidden] { display: none; }
+  .open-now__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .open-now.is-open .open-now__dot { background: #3f8f5a; box-shadow: 0 0 0 4px rgba(63, 143, 90, 0.15); }
   .hours { border-collapse: collapse; }
-  .hours th { font-weight: 400; text-align: left; padding: 0 24px 0 0; }
-  .hours td { padding: 0; }
+  .hours th { font-weight: 400; text-align: left; padding: 0 20px 0 0; white-space: nowrap; }
+  .hours td { padding: 0; white-space: nowrap; }
 
   .visit__actions { display: flex; align-items: center; gap: 10px; margin-top: 40px; flex-wrap: wrap; }
   .visit__social {
@@ -112,16 +146,26 @@ const { contact, visit } = site;
     min-height: 420px;
     border-radius: var(--radius);
     overflow: hidden;
-    background:
-      repeating-linear-gradient(0deg, transparent 0 39px, rgba(33, 29, 24, 0.06) 39px 40px),
-      repeating-linear-gradient(90deg, transparent 0 39px, rgba(33, 29, 24, 0.06) 39px 40px),
-      #e8e0d1;
+    background: #ebe3d4;
+    color: #fbf8f2;
     display: grid;
-    place-items: center;
+    place-items: end center;
+    padding: 24px;
+  }
+  .map__sketch { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .map__pin {
+    position: absolute;
+    left: 56%;
+    top: 38%;
+    transform: translate(-50%, -100%);
+    color: var(--accent);
+    filter: drop-shadow(0 6px 10px rgba(33, 29, 24, 0.25));
   }
   .map :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .map__consent {
-    max-width: 340px;
+    position: relative;
+    color: var(--ink);
+    max-width: 360px;
     text-align: center;
     background: var(--bg);
     padding: 32px 28px;
@@ -131,12 +175,17 @@ const { contact, visit } = site;
     gap: 10px;
     box-shadow: 0 20px 50px -30px rgba(33, 29, 24, 0.5);
   }
-  .map__consent :global(svg) { color: var(--accent); }
-  .map__title { font-family: var(--font-serif); font-size: 20px; font-weight: 600; }
+  .map__title { font-family: var(--font-serif); font-size: 19px; font-weight: 600; }
   .map__text { font-size: 14px; color: var(--ink-3); line-height: 1.55; margin-bottom: 8px; }
+  .map__text a { color: inherit; }
 
+  @media (max-width: 600px) {
+    /* Phones: two big, easy buttons */
+    .visit__actions .btn { flex: 1 1 calc(50% - 5px); justify-content: center; padding: 16px 14px; white-space: nowrap; }
+    .visit__social { margin-top: 6px; }
+  }
   @media (max-width: 900px) {
     .visit__grid { grid-template-columns: 1fr; }
-    .map { min-height: 360px; }
+    .map { min-height: 440px; }
   }
 </style>

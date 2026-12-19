@@ -74,6 +74,7 @@ const isActive = (h: string) => {
     header?.classList.toggle('is-open', open);
     document.documentElement.style.overflow = open ? 'hidden' : '';
     if (open) menu.querySelector<HTMLElement>('a')?.focus({ preventScroll: true });
+    else if (menu.contains(document.activeElement)) toggle.focus({ preventScroll: true });
   };
   toggle?.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
   menu?.querySelectorAll('[data-menu-link]').forEach((a) => a.addEventListener('click', () => setOpen(false)));

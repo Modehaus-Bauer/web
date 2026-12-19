@@ -166,9 +166,13 @@ export function initHausDrawing(stage: HTMLElement) {
   let last = 0;
   let running = false;
 
+  // On phones the picture starts a little zoomed in and settles as it is finished (CSS: --zoom-from)
+  let zoomFrom = 0;
+
   function size() {
-    const rect = canvas.getBoundingClientRect();
-    const px = Math.min(W, Math.round(rect.width * Math.min(devicePixelRatio || 1, 1.5)));
+    zoomFrom = parseFloat(getComputedStyle(figure).getPropertyValue('--zoom-from')) || 0;
+    const width = figure.offsetWidth * (1 + zoomFrom);
+    const px = Math.min(W, Math.round(width * Math.min(devicePixelRatio || 1, zoomFrom ? 2 : 1.5)));
     if (canvas.width !== px) {
       canvas.width = layer.width = px;
       canvas.height = layer.height = Math.round((px * H) / W);
@@ -303,6 +307,8 @@ export function initHausDrawing(stage: HTMLElement) {
     // At the very end show the original picture itself, so it matches exactly.
     const done = p > 0.998;
     figure.classList.toggle('is-done', done);
+    figure.style.setProperty('--hint', (1 - span(p, 0.03, 0.12)).toFixed(3));
+    if (zoomFrom) figure.style.setProperty('--zoom', (1 + zoomFrom * (1 - ease(span(p, 0, 0.9)))).toFixed(4));
     if (!done && Math.abs(p - drawnAt) > 0.0004) {
       render(p);
       drawnAt = p;

@@ -1,19 +1,53 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
 import { url } from '../lib/url';
+import sketch from '../assets/images/haus-bleistift.webp';
+
+const links = [
+  { label: 'Das Haus', href: 'das-haus/' },
+  { label: 'Marken', href: 'marken/' },
+  { label: 'Events', href: 'events/' },
+  { label: 'Gutschein', href: 'gutschein/' },
+];
 ---
 
-<Base title="Seite nicht gefunden">
-  <section class="section">
-    <div class="container notfound">
-      <p class="eyebrow">Fehler 404</p>
-      <h1 class="h2">Diese Seite gibt es leider nicht.</h1>
-      <p>Vielleicht finden Sie, was Sie suchen, auf unserer Startseite.</p>
-      <a class="btn btn--primary" href={url('')}>Zur Startseite</a>
+<Base title="Seite nicht gefunden" description="Diese Seite gibt es leider nicht. Hier geht es zurück zum Modehaus Bauer.">
+  <section class="section notfound">
+    <div class="container notfound__inner">
+      <div class="notfound__text">
+        <p class="eyebrow">Fehler 404</p>
+        <h1 class="h2">Diese Seite haben wir leider nicht im Haus.</h1>
+        <p>Vielleicht hat sich die Adresse geändert, oder es hat sich ein Tippfehler eingeschlichen. Von hier aus finden Sie schnell wieder zurück.</p>
+        <a class="btn btn--primary" href={url('')}>Zur Startseite <Icon name="arrow" /></a>
+        <ul class="notfound__links">
+          {links.map((l) => <li><a href={url(l.href)}>{l.label}</a></li>)}
+        </ul>
+      </div>
+      <div class="notfound__art" aria-hidden="true">
+        <Image src={sketch} alt="" widths={[480, 800]} sizes="(max-width: 900px) 100vw, 560px" loading="eager" />
+      </div>
     </div>
   </section>
 </Base>
 
 <style>
-  .notfound { display: grid; justify-items: start; gap: 20px; min-height: 40vh; align-content: center; }
+  .notfound__inner {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: clamp(32px, 6vw, 80px);
+    align-items: center;
+    min-height: 55vh;
+  }
+  .notfound__text { display: grid; justify-items: start; gap: 20px; }
+  .notfound__text > p:not(.eyebrow) { color: var(--ink-2); max-width: 46ch; }
+  .notfound__art :global(img) { width: 100%; height: auto; mix-blend-mode: multiply; opacity: 0.85; }
+  .notfound__links { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 0; margin: 8px 0 0; }
+  .notfound__links a { font-weight: 500; text-decoration: none; border-bottom: 1px solid var(--line); transition: border-color var(--dur-1) var(--ease); }
+  .notfound__links a:hover { border-color: var(--accent); }
+  @media (max-width: 900px) {
+    .notfound__inner { grid-template-columns: 1fr; }
+    .notfound__art { order: -1; max-width: 480px; }
+  }
 </style>

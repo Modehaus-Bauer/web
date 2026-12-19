@@ -81,7 +81,8 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em
 
 ::selection { background: var(--accent); color: #fff; }
 
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 3px; }
+.site-footer :focus-visible { outline-color: #f6f2ec; }
 
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
