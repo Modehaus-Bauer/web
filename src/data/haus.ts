@@ -36,10 +36,11 @@ export const haus = {
       marker: 'Zweite Generation',
       title: 'Frank Bauer übernimmt',
       text: [
-        'Mit Frank Bauer übernimmt die nächste Generation der Familie die Verantwortung. Er führt das Haus in die Gegenwart, mit einem Sortiment, das über den Standard hinausgeht, und einem Team, das sich Zeit für jede Kundin und jeden Kunden nimmt.',
+        'Mit Frank Bauer übernimmt die nächste Generation der Familie die Verantwortung. Gemeinsam mit Karin Bauer führt er das Haus in die Gegenwart.',
+        'Die beiden prägen das Modehaus bis heute: mit einem Sortiment, das über den Standard hinausgeht, einem feinen Gespür für Mode und einem Team, das sich Zeit für jede Kundin und jeden Kunden nimmt.',
       ],
       image: ownersImage,
-      imageAlt: 'Das Inhaberpaar im Modehaus Bauer',
+      imageAlt: 'Karin und Frank Bauer im Modehaus Bauer',
       imagePosition: 'center 20%',
     },
     {
