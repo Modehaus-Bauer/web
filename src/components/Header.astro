@@ -10,7 +10,11 @@ const isHome = current === home;
 
 /** "#x" works directly on the start page; elsewhere it has to go to the start page first */
 const href = (h: string) => (h.startsWith('#') ? (isHome ? h : `${url('')}${h}`) : url(h));
-const isActive = (h: string) => !h.startsWith('#') && current === url(h).replace(/\/$/, '');
+const isActive = (h: string) => {
+  if (h.startsWith('#')) return false;
+  const target = url(h).replace(/\/$/, '');
+  return current === target || current.startsWith(`${target}/`);
+};
 ---
 
 <header class="site-header" data-header>

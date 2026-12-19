@@ -139,6 +139,11 @@ export const site = {
     contact: 'Ansprechpartner: Frank Bauer',
     noOpenings: 'Aktuell sind alle Stellen besetzt. Initiativbewerbungen sind uns trotzdem jederzeit willkommen.',
     email: 'jobs@bauer-badrappenau.de',
+    openingsTitle: 'Offene Stellen',
+    moreLabel: 'Zur Stellenbeschreibung',
+    backLabel: 'Alle Stellen',
+    applyTitle: 'Interesse geweckt?',
+    applyText: 'Schick uns deine Unterlagen gern per E-Mail. Wir melden uns schnell und persönlich bei dir.',
   },
 
   visit: {

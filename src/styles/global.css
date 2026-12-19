@@ -136,6 +136,14 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em
 .section-head--center .eyebrow::after { content: ''; width: 28px; height: 1px; background: var(--accent); }
 .section-head .h2 + p { margin-top: 20px; color: var(--ink-2); }
 
+/* ── Page hero (top of sub pages like Events, Karriere) ──── */
+.page-hero {
+  padding-block: clamp(56px, 9vw, 120px) clamp(24px, 4vw, 48px);
+  background: linear-gradient(180deg, #f5f3ee, var(--bg));
+}
+.page-hero__title { max-width: 14ch; }
+.page-hero__text { max-width: 60ch; margin-top: 24px; font-size: clamp(17px, 1.6vw, 20px); color: var(--ink-2); }
+
 /* ── Buttons ───────────────────────────────────────────────── */
 .btn {
   display: inline-flex;
