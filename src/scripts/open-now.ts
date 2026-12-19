@@ -1,7 +1,8 @@
 /**
  * "Jetzt geöffnet · bis 18:00 Uhr" / "Öffnet morgen um 10:00 Uhr": worked out in the visitor's
  * browser (the page may have been built hours ago), always in Bad Rappenau time (Europe/Berlin).
- * Sundays and public holidays in Baden-Württemberg get no note, to keep it simple and never wrong.
+ * When closed (also Sundays and public holidays in Baden-Württemberg) it says when we open next.
+ * Preview any moment with ?jetzt=2026-12-21T11:00 in the address.
  */
 export type Hours = { weekdays: number[]; open: string; close: string };
 
@@ -45,15 +46,24 @@ export function isHoliday(y: number, m: number, d: number) {
 
 const toMin = (t: string) => +t.slice(0, 2) * 60 + +t.slice(3, 5);
 
-export function openNote(hours: Hours[], now = new Date()): string | null {
-  const t = berlinNow(now);
-  const weekday = new Date(Date.UTC(t.y, t.m - 1, t.d)).getUTCDay();
-  if (weekday === 0 || isHoliday(t.y, t.m, t.d)) return null;
+type Clock = { y: number; m: number; d: number; minutes: number };
 
-  const today = hours.find((h) => h.weekdays.includes(weekday));
+/** Preview a moment by hand: ?jetzt=2026-12-21T11:00 (Bad Rappenau time) */
+function previewClock(): Clock | null {
+  const v = new URLSearchParams(location.search).get('jetzt');
+  const m = v?.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+  return m ? { y: +m[1], m: +m[2], d: +m[3], minutes: +m[4] * 60 + +m[5] } : null;
+}
+
+export function openNote(hours: Hours[], now: Date | Clock = new Date()): string | null {
+  const t = now instanceof Date ? berlinNow(now) : now;
+  const weekday = new Date(Date.UTC(t.y, t.m - 1, t.d)).getUTCDay();
+  const closedToday = weekday === 0 || isHoliday(t.y, t.m, t.d);
+
+  const today = closedToday ? undefined : hours.find((h) => h.weekdays.includes(weekday));
   if (today) {
     if (t.minutes >= toMin(today.open) && t.minutes < toMin(today.close)) return `Jetzt geöffnet · bis ${today.close} Uhr`;
-    if (t.minutes < toMin(today.open)) return `Öffnet heute um ${today.open} Uhr`;
+    if (t.minutes < toMin(today.open)) return `Geschlossen · öffnet heute um ${today.open} Uhr`;
   }
   // Next opening day (skipping Sundays and holidays)
   for (let ahead = 1; ahead <= 7; ahead++) {
@@ -62,7 +72,7 @@ export function openNote(hours: Hours[], now = new Date()): string | null {
     if (wd === 0 || isHoliday(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate())) continue;
     const h = hours.find((x) => x.weekdays.includes(wd));
     if (!h) continue;
-    const when = ahead === 1 ? 'morgen' : DAY_NAMES[wd];
+    const when = ahead === 1 ? 'morgen' : `am ${DAY_NAMES[wd]}`;
     return `Geschlossen · öffnet ${when} um ${h.open} Uhr`;
   }
   return null;
@@ -73,7 +83,7 @@ export function initOpenNow(hours: Hours[]) {
   const els = document.querySelectorAll<HTMLElement>('[data-open-now]');
   if (!els.length) return;
   const update = () => {
-    const note = openNote(hours);
+    const note = openNote(hours, previewClock() ?? new Date());
     els.forEach((el) => {
       el.hidden = !note;
       el.classList.toggle('is-open', !!note?.startsWith('Jetzt'));
