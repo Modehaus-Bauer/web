@@ -12,7 +12,7 @@ export const haus = {
   title: 'Das Haus Bauer.',
   titleAccent: 'Seit 1925.',
   intro:
-    'Seit fast einem Jahrhundert gehört das Modehaus Bauer zu Bad Rappenau. Eine Familie, ein Ort und die Freude an guter Mode: Das ist unsere Geschichte.',
+    'Seit über 100 Jahren gehört das Modehaus Bauer zu Bad Rappenau. Eine Familie, ein Ort und die Freude an guter Mode: Das ist unsere Geschichte.',
   sketch: sketchImage,
   sketchAlt: 'Gezeichnete Ansicht des Modehaus Bauer am Kirchplatz',
   chapters: [
