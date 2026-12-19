@@ -1,7 +1,6 @@
 /**
  * The story on /das-haus/. Each chapter is one step on the timeline.
- * ENTWURF: only facts from the family are used so far; add details (years, what was sold,
- * rebuilds of the house) here when they are confirmed.
+ * Facts: from the family, and confirmed by them (Bonfeld/tailor 1925, pedestrian zone 1967).
  */
 import ownersImage from '../assets/images/geschichte-familie.jpg';
 import teamImage from '../assets/images/team.jpg';
@@ -20,16 +19,16 @@ export const haus = {
       marker: '1925',
       title: 'Der Anfang',
       text: [
-        'Im Jahr 1925 gründet Ferdinand Bauer in Bad Rappenau sein eigenes Geschäft. Damit beginnt eine Geschichte, die bis heute in der Familie weitergeschrieben wird.',
+        'Im Jahr 1925 macht sich der Schneidermeister Ferdinand Bauer in Bonfeld selbstständig, dem heutigen Bad Rappenauer Stadtteil. Damit beginnt eine Geschichte, die bis heute in der Familie weitergeschrieben wird.',
         'Von Anfang an steht dabei im Mittelpunkt, was uns bis heute wichtig ist: gute Ware, ehrliche Beratung und Kundinnen und Kunden, die man beim Namen kennt.',
       ],
     },
     {
-      marker: 'Über Generationen',
-      title: 'Ein Familienunternehmen',
+      marker: '1967',
+      title: 'Mitten in der Stadt',
       text: [
-        'Aus dem Geschäft des Gründers wird über die Jahrzehnte ein Modehaus. Die Mode ändert sich, die Wünsche der Kundschaft auch, und das Haus geht mit der Zeit.',
-        'Was bleibt, ist der Gedanke eines Familienbetriebs: kurze Wege, persönliche Verantwortung und der Anspruch, dass man sich bei uns wohlfühlt.',
+        'Aus der Schneiderei des Gründers wird über die Jahrzehnte ein Modehaus. Das Geschäft zieht nach Bad Rappenau, und 1967 bezieht es seinen Platz in der Fußgängerzone, wo es bis heute zu Hause ist.',
+        'Die Mode ändert sich, die Wünsche der Kundschaft auch, und das Haus geht mit der Zeit. Was bleibt, ist der Gedanke eines Familienbetriebs: kurze Wege, persönliche Verantwortung und der Anspruch, dass man sich bei uns wohlfühlt.',
       ],
     },
     {
