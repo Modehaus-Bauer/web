@@ -18,7 +18,7 @@ const { hero } = site;
     </h1>
     <p class="hero__lead">{hero.text}</p>
     <div class="hero__actions">
-      <a href="#geschichte" class="btn btn--primary">{ui.ourStory} <Icon name="arrow" /></a>
+      <a href={href('das-haus/', lang)} class="btn btn--primary">{ui.ourStory} <Icon name="arrow" /></a>
       <a href={href('events/', lang)} class="btn btn--ghost">{ui.upcomingEvents}</a>
     </div>
   </div>
