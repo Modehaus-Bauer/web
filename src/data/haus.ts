@@ -27,7 +27,7 @@ export const haus = {
       marker: '1967',
       title: 'Mitten in Bad Rappenau',
       text: [
-        'Aus der Schneiderei des Gründers wird über die Jahrzehnte ein Modehaus. Später zieht das Geschäft in die Kurstadt, und 1967 bezieht es seinen heutigen Platz in der Fußgängerzone, mitten in Bad Rappenau.',
+        'Aus der Schneiderei des Gründers wird über die Jahrzehnte ein Modehaus. Später zieht das Geschäft in die Kurstadt, und 1967 bezieht es seinen heutigen Platz in der Fußgängerzone, mitten in Bad Rappenau. Die Innenstadt ist seitdem regelrecht um das Modehaus herum gewachsen: Bis heute steht es in ihrem Kern.',
         'Die Mode ändert sich, die Wünsche der Kundschaft auch, und das Haus geht mit der Zeit. Was bleibt, ist der Gedanke eines Familienbetriebs: kurze Wege, persönliche Verantwortung und der Anspruch, dass man sich bei uns wohlfühlt.',
       ],
     },
