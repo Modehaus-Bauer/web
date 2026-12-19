@@ -24,6 +24,8 @@ const events = defineCollection({
       summary: z.string(),
       image: image(),
       imageAlt: z.string().optional(),
+      /** Which part of the photo stays visible when it is cropped, e.g. "35% center" */
+      imagePosition: z.string().optional(),
       /** Set to true to hide an event without deleting it */
       draft: z.boolean().default(false),
     }),

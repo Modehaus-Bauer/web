@@ -19,7 +19,7 @@ const { story } = site;
       {story.chapters.map((chapter, i) => (
         <article class:list={['chapter', { 'chapter--flip': i % 2 === 1 }]}>
           <div class="chapter__media" data-reveal>
-            <Image src={chapter.image} alt={chapter.imageAlt} widths={[480, 720, 960]} sizes="(max-width: 900px) 100vw, 46vw" />
+            <Image src={chapter.image} alt={chapter.imageAlt} widths={[480, 720, 960]} sizes="(max-width: 900px) 100vw, 46vw" style={'imagePosition' in chapter ? `object-position: ${chapter.imagePosition}` : undefined} />
           </div>
           <div class="chapter__body" data-reveal style="--reveal-delay: 120ms">
             <p class="chapter__label">{chapter.label}</p>

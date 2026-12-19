@@ -86,7 +86,9 @@ export const site = {
         title: 'Inhabergeführt, mit kurzen Wegen',
         text: 'Unser Team aus 15 bis 18 Menschen arbeitet eng zusammen, mit direktem Draht zur Inhaberfamilie. So entstehen klare Entscheidungen, echte Beratung und ein Sortiment, das wir selbst mit Überzeugung tragen würden.',
         image: geschichteFamilie,
-        imageAlt: 'Die Inhaberfamilie im Modehaus Bauer',
+        imageAlt: 'Das Inhaberpaar im Modehaus Bauer',
+        /** Keeps both faces in view when the photo is cropped */
+        imagePosition: 'center 20%',
       },
     ],
     facts: [
@@ -157,7 +159,9 @@ export const site = {
     title: 'Werden Sie Teil unseres Teams',
     text: 'Wir sind ein Team aus 15 bis 18 Menschen mit kurzen Wegen und direktem Draht zur Inhaberfamilie. Klare Entscheidungen, echte Mitgestaltung und Eigenverantwortung sind bei uns keine Floskeln.',
     image: teamImage,
-    imageAlt: 'Das Team des Modehaus Bauer',
+    imageAlt: 'Das Team des Modehaus Bauer zum 100-jährigen Jubiläum',
+    /** Keeps the "100 JAHRE" lettering and all faces in view */
+    imagePosition: 'center 12%',
     contact: 'Ansprechpartner: Frank Bauer',
     noOpenings: 'Aktuell sind alle Stellen besetzt. Initiativbewerbungen sind uns trotzdem jederzeit willkommen.',
     email: 'jobs@bauer-badrappenau.de',
