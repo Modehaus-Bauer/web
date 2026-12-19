@@ -40,11 +40,12 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          # Filled in from the Pages settings:
-          # - without a custom domain: https://<user>.github.io and /<repository>/
-          # - with a custom domain (e.g. www.bauer-badrappenau.de, set under Settings → Pages):
+          # Filled in from the Pages settings, so nothing needs editing here:
+          # - now (project site): https://ffxbauer.github.io and /mhb/
+          # - after switching to www.bauer-badrappenau.de (Settings → Pages → Custom domain,
+          #   plus a CNAME record at the domain provider pointing to ffxbauer.github.io):
           #   https://www.bauer-badrappenau.de and /
-          # To pin them by hand, replace the two lines with fixed values.
+          # To pin them by hand instead, e.g. SITE_URL: https://ffxbauer.github.io and BASE_PATH: /mhb/
           SITE_URL: ${{ steps.pages.outputs.origin }}
           BASE_PATH: ${{ steps.pages.outputs.base_path }}/
 
