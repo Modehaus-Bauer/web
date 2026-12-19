@@ -75,7 +75,7 @@ export const site = {
     lead: 'Was vor mehr als einem Jahrhundert am Kirchplatz begann, ist bis heute ein Familienunternehmen geblieben: ein Haus für Mode, für Begegnungen und für Menschen, die sich gerne gut anziehen.',
     chapters: [
       {
-        label: 'Gestern',
+        label: 'Seit 1925',
         title: 'Ein Haus mit Geschichte',
         text: 'Modehaus Bauer ist seit über 100 Jahren in Bad Rappenau zu Hause. Generationen von Kundinnen und Kunden haben bei uns ihr Lieblingsstück gefunden, und viele von ihnen kommen bis heute. Darauf sind wir stolz.',
         image: geschichteHaus,
