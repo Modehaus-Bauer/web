@@ -1,27 +1,39 @@
 ---
 import Legal from '../layouts/Legal.astro';
-import { site } from '../data/site';
-const { contact, legal } = site;
+/* Text taken word for word from the Impressum on www.bauer-badrappenau.de (December 2026). */
 ---
 
 <Legal title="Impressum">
-  <p class="todo">Entwurf: Bitte vor dem Livegang prüfen und ergänzen.</p>
+  <p>Angaben gemäß § 5 TMG:</p>
+  <p><strong>Modehaus Bauer GmbH</strong><br />
+  Kirchplatz 16<br />
+  74906 Bad Rappenau</p>
+  <p>Telefon: 07264/91560<br />
+  Fax: 07264/915656<br />
+  E-Mail: <a href="mailto:info@bauer-badrappenau.de">info@bauer-badrappenau.de</a></p>
+  <p>Geschäftsführer: Frank Bauer<br />
+  Umsatzsteuer-Identifikationsnummer gemäß § 27 a Umsatzsteuergesetz:<br />
+  DE 813538406<br />
+  Handelsregister Amtsgericht Stuttgart HRB 101501</p>
+  <p><strong>Realisation:</strong><br />
+  NOW COMMUNICATION GmbH<br />
+  Flurstraße 65<br />
+  86551 Aichach<br />
+  Tel.: 08251/ 81996-0</p>
+  <p><a href="mailto:now@nowcom.de">now@nowcom.de</a><br />
+  <a href="https://www.nowcom.de" target="_blank" rel="noopener">www.nowcom.de</a></p>
+  <h2>Haftung für Inhalte</h2>
+  <p>Die Inhalte unserer Seiten wurden mit größter Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte können wir jedoch keine Gewähr übernehmen. Als Diensteanbieter sind wir gemäß § 7 Abs.1 TMG für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich. Nach § § 8 bis 10 TMG sind wir als Diensteanbieter jedoch nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen zu überwachen oder nach Umständen zu forschen, die auf eine rechtswidrige Tätigkeit hinweisen. Verpflichtungen zur Entfernung oder Sperrung der Nutzung von Informationen nach den allgemeinen Gesetzen bleiben hiervon unberührt. Eine diesbezügliche Haftung ist jedoch erst ab dem Zeitpunkt der Kenntnis einer konkreten Rechtsverletzung möglich. Bei Bekanntwerden von entsprechenden Rechtsverletzungen werden wir diese Inhalte umgehend entfernen.</p>
+  <h2>Haftung für Links</h2>
+  <p>Unser Angebot enthält Links zu externen Webseiten Dritter, auf deren Inhalte wir keinen Einfluss haben. Deshalb können wir für diese fremden Inhalte auch keine Gewähr übernehmen. Für die Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter oder Betreiber der Seiten verantwortlich. Die verlinkten Seiten wurden zum Zeitpunkt der Verlinkung auf mögliche Rechtsverstöße überprüft. Rechtswidrige Inhalte waren zum Zeitpunkt der Verlinkung nicht erkennbar. Eine permanente inhaltliche Kontrolle der verlinkten Seiten ist jedoch ohne konkrete Anhaltspunkte einer Rechtsverletzung nicht zumutbar. Bei Bekanntwerden von Rechtsverletzungen werden wir derartige Links umgehend entfernen.</p>
+  <h2>Urheberrecht</h2>
+  <p>Die durch die Seitenbetreiber erstellten Inhalte und Werke auf diesen Seiten unterliegen dem deutschen Urheberrecht. Die Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechtes bedürfen der schriftlichen Zustimmung des jeweiligen Autors bzw. Erstellers. Downloads und Kopien dieser Seite sind nur für den privaten, nicht kommerziellen Gebrauch gestattet. Soweit die Inhalte auf dieser Seite nicht vom Betreiber erstellt wurden, werden die Urheberrechte Dritter beachtet. Insbesondere werden Inhalte Dritter als solche gekennzeichnet. Sollten Sie trotzdem auf eine Urheberrechtsverletzung aufmerksam werden, bitten wir um einen entsprechenden Hinweis. Bei Bekanntwerden von Rechtsverletzungen werden wir derartige Inhalte umgehend entfernen.</p>
+  <h2>Gewinnspiel Teilnahmebedingungen</h2>
+  <p>Der Gewinner muss sich innerhalb von 14 Tagen im Modehaus Bauer, Kirchplatz 16, 74906 Bad Rappenau, melden, andernfalls wird ein neuer Gewinner gelost.</p>
+  <p>Teilnahmeberechtigt sind Personen ab 16 Jahren. Minderjährige dürfen nur mit dem Einverständnis der Ehrziehungsberechtigten teilnehmen und den Gewinn entgegennehmen. Eine Barauszahlung ist nicht möglich. Der Rechtsweg ist ausgeschlossen.</p>
+  <p>Der Veranstalter des Gewinnspiels ist das Modehaus Bauer.</p>
+  <p>Das Gewinnspiel steht in keiner Verbindung zu Facebook und wird in keiner Weise von Facebook gesponsert, unterstützt und organisiert.</p>
+  <h2>Verbraucherstreitbeilegungsgesetz (VSBG)</h2>
+  <p>Beschwerde-verfahren via Online-Streitbeilegung für Verbraucher (OS): <a href="https://ec.europa.eu/consumers/odr/" target="_blank" rel="noopener">https://ec.europa.eu/consumers/odr/</a>. Wir sind nicht bereit und nicht verpflichtet an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
 
-  <h2>Angaben gemäß § 5 DDG</h2>
-  <p>{legal.company}<br />{contact.street}<br />{contact.zip} {contact.city}</p>
-
-  <h2>Vertreten durch</h2>
-  <p>{legal.representative}</p>
-
-  <h2>Kontakt</h2>
-  <p>Telefon: {contact.phone}<br />E-Mail: <a href={`mailto:${contact.email}`}>{contact.email}</a></p>
-
-  <h2>Registereintrag</h2>
-  <p>{legal.register}</p>
-
-  <h2>Umsatzsteuer-ID</h2>
-  <p>{legal.vatId}</p>
-
-  <h2>Verbraucherstreitbeilegung</h2>
-  <p>Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
 </Legal>

@@ -1,10 +1,32 @@
 ---
 import { site } from '../data/site';
+import { getImage } from 'astro:assets';
+import { brandLogo } from '../lib/brands';
 
 const { brands } = site;
 // Split the list into two rows that run in opposite directions
 const half = Math.ceil(brands.list.length / 2);
 const rows = [brands.list.slice(0, half), brands.list.slice(half)];
+
+/** Logos come in very different shapes. Tall ones get a bit more height, long thin ones a bit less, so all look equally heavy. */
+const items = await Promise.all(
+  brands.list.map(async (name) => {
+    const file = brandLogo(name);
+    if (!file) return { name, logo: undefined, scale: '1' };
+    const ratio = file.width / file.height;
+    const scale = Math.min(1.6, Math.max(0.8, Math.sqrt(4.5 / ratio)));
+    // SVGs are used as they are; pixel logos are scaled down to a sharp but small file
+    const logo = file.format === 'svg'
+      ? { src: file.src, width: file.width, height: file.height }
+      : await getImage({ src: file, height: Math.min(file.height, 140), format: 'webp' }).then((img) => ({
+          src: img.src,
+          width: Number(img.attributes.width),
+          height: Number(img.attributes.height),
+        }));
+    return { name, logo, scale: scale.toFixed(2) };
+  }),
+);
+const byName = new Map(items.map((i) => [i.name, i]));
 ---
 
 <section id="marken" class="section section--alt brands" aria-labelledby="brands-title">
@@ -23,9 +45,18 @@ const rows = [brands.list.slice(0, half), brands.list.slice(half)];
     {rows.map((row, i) => (
       <div class:list={['marquee__row', { 'marquee__row--reverse': i === 1 }]}>
         <div class="marquee__track">
-          {[...row, ...row].map((name) => (
-            <span class="marquee__item">{name}</span>
-          ))}
+          {[...row, ...row].map((name) => {
+            const { logo, scale } = byName.get(name)!;
+            return (
+              <span class:list={['marquee__item', { 'marquee__item--logo': logo }]}>
+                {logo ? (
+                  <img class="marquee__logo" src={logo.src} width={logo.width} height={logo.height} alt="" loading="lazy" decoding="async" style={`--logo-scale: ${scale}`} />
+                ) : (
+                  name
+                )}
+              </span>
+            );
+          })}
         </div>
       </div>
     ))}
@@ -68,6 +99,16 @@ const rows = [brands.list.slice(0, half), brands.list.slice(half)];
     margin-left: clamp(40px, 4.8vw, 72px);
   }
   .marquee__row--reverse .marquee__item { color: var(--ink-3); font-weight: 500; }
+  .marquee__item--logo { min-height: clamp(44px, 5vw, 64px); }
+  .marquee__logo {
+    display: block;
+    height: calc(clamp(22px, 2.6vw, 34px) * var(--logo-scale, 1));
+    width: auto;
+    max-width: clamp(110px, 12vw, 170px);
+    object-fit: contain;
+    filter: brightness(0);
+    opacity: 0.85;
+  }
   @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
   @media (prefers-reduced-motion: reduce) {

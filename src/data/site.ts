@@ -45,6 +45,7 @@ export const site = {
   social: [
     { name: 'Instagram', handle: '@modehaus_bauer', url: 'https://www.instagram.com/modehaus_bauer/' },
     { name: 'Facebook', handle: 'Modehaus Bauer', url: 'https://www.facebook.com/modehausbauer/' },
+    { name: 'LinkedIn', handle: 'Modehaus Bauer GmbH', url: 'https://www.linkedin.com/company/modehaus-bauer-gmbh' },
   ],
 
   /* ── Startseite ─────────────────────────────────────────── */
@@ -115,7 +116,7 @@ export const site = {
   brands: {
     eyebrow: 'Marken',
     title: 'Ein sorgfältig kuratiertes Sortiment',
-    /** Just names for now; logos can be added later */
+    /** Brand names; the logo files live in src/assets/brands/ (see the README there) */
     list: [
       'Drykorn', 'Rich & Royal', 'Opus', 'Someday', 'Gabba', 'Jack & Jones', 'PME Legend',
       "Marc O'Polo", 'Les Deux', 'by-bar', 'Cambio', 'Copenhagen', 'Gang', 'Herrlicher',
@@ -165,11 +166,11 @@ export const site = {
   /* ── Rechtliches ────────────────────────────────────────── */
 
   legal: {
-    /** TODO: fill in before the site goes live */
+    /** As in the Impressum on www.bauer-badrappenau.de */
     company: 'Modehaus Bauer GmbH',
-    representative: '[Geschäftsführung bitte ergänzen]',
-    register: '[Registergericht und HRB-Nummer bitte ergänzen]',
-    vatId: '[USt-IdNr. bitte ergänzen]',
+    representative: 'Frank Bauer',
+    register: 'Amtsgericht Stuttgart HRB 101501',
+    vatId: 'DE 813538406',
   },
 };
 

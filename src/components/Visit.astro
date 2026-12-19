@@ -41,7 +41,7 @@ const { contact, visit } = site;
         <a href={contact.mapsLink} class="btn btn--primary" target="_blank" rel="noopener">Route planen <Icon name="arrow" /></a>
         {site.social.map((s) => (
           <a href={s.url} class="visit__social" target="_blank" rel="noopener" aria-label={`${site.name} auf ${s.name}`}>
-            <Icon name={s.name.toLowerCase() as 'instagram' | 'facebook'} size={20} />
+            <Icon name={s.name.toLowerCase() as 'instagram' | 'facebook' | 'linkedin'} size={20} />
           </a>
         ))}
       </div>

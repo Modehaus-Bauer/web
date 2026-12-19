@@ -1,37 +1,37 @@
 ---
 /**
- * Text wordmark, in the style of the lettering on the facade.
- * When the real logo file is ready, swap the markup for:
- *   <img src={logo.src} alt="Modehaus Bauer" height="34" />
+ * The Modehaus Bauer logo (taken from bauer-badrappenau.de).
+ * `tone="light"` is the white version for dark backgrounds, e.g. the footer.
  */
-interface Props { size?: 'sm' | 'md' | 'lg'; }
-const { size = 'md' } = Astro.props;
+import { Image } from 'astro:assets';
+import logoDark from '../assets/logo-bauer.png';
+import logoLight from '../assets/logo-bauer-hell.png';
+
+interface Props {
+  size?: 'sm' | 'md' | 'lg';
+  tone?: 'dark' | 'light';
+}
+const { size = 'md', tone = 'dark' } = Astro.props;
+const heights = { sm: 28, md: 34, lg: 40 };
+const height = heights[size];
+const src = tone === 'light' ? logoLight : logoDark;
 ---
 
-<span class:list={['logo', `logo--${size}`]}>
-  <span class="logo__word">bauer</span>
-  <span class="logo__sub">Modehaus</span>
-</span>
+<Image
+  src={src}
+  alt="Modehaus Bauer"
+  height={height}
+  densities={[1, 2]}
+  loading="eager"
+  class:list={['logo', `logo--${size}`]}
+/>
 
 <style>
-  .logo { display: inline-flex; flex-direction: column; line-height: 1; color: var(--ink); }
-  .logo__word {
-    font-family: var(--font-sans);
-    font-weight: 500;
-    letter-spacing: -0.035em;
-    font-size: 30px;
+  .logo { display: block; width: auto; }
+  .logo--sm { height: 28px; }
+  .logo--md { height: 34px; }
+  .logo--lg { height: 40px; }
+  @media (max-width: 600px) {
+    .logo--md { height: 30px; }
   }
-  .logo__sub {
-    font-size: 9.5px;
-    font-weight: 600;
-    letter-spacing: 0.32em;
-    text-transform: uppercase;
-    color: var(--accent-text);
-    margin-top: 3px;
-    padding-left: 2px;
-  }
-  .logo--sm .logo__word { font-size: 24px; }
-  .logo--sm .logo__sub { font-size: 8px; }
-  .logo--lg .logo__word { font-size: 44px; }
-  .logo--lg .logo__sub { font-size: 11px; }
 </style>
