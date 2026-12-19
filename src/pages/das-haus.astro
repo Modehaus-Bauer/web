@@ -80,7 +80,9 @@ const [pencil, lines, color] = await Promise.all([
     --w: min(1320px, calc(100vw - 2 * var(--gutter)), calc((100svh - var(--header-h) - 56px) * 1.754));
     padding-bottom: clamp(24px, 4vw, 48px);
   }
-  .drawing { position: relative; width: var(--w); margin: 0 auto; mix-blend-mode: multiply; }
+  /* "darken" keeps whichever is darker, the drawing or the page: the picture's light paper simply
+     disappears into the page beige (no box), while every line, shade and colour stays as it is. */
+  .drawing { position: relative; width: var(--w); margin: 0 auto; mix-blend-mode: darken; }
   .drawing :global(.drawing__picture) { display: block; width: 100%; height: auto; }
   .drawing__canvas { display: none; }
 
