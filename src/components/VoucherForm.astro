@@ -1,0 +1,296 @@
+---
+/**
+ * Voucher order form, used on the start page and on /gutschein/.
+ * There is no shop, no server and no online payment: on submit the order is written into an
+ * e-mail in the customer's own mail program, addressed to site.contact.email.
+ * Without JavaScript the form falls back to a plain mailto form.
+ */
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+
+const v = site.voucher;
+const { contact } = site;
+---
+
+<div class="vform" data-vform>
+  <form
+    class="vform__form"
+    action={`mailto:${contact.email}`}
+    method="post"
+    enctype="text/plain"
+    novalidate
+    data-vform-form
+    data-to={contact.email}
+  >
+    <fieldset class="vform__group">
+      <legend>Betrag</legend>
+      <div class="chips">
+        {v.amounts.map((a) => (
+          <label class="chip">
+            <input type="radio" name="Betrag" value={`${a} €`} data-amount={a} checked={a === v.defaultAmount} />
+            <span>{a} €</span>
+          </label>
+        ))}
+      </div>
+      <label class="field field--amount">
+        <span>Eigener Betrag (€)</span>
+        <input type="number" name="Eigener Betrag" min="1" step="1" inputmode="numeric" data-custom-amount />
+      </label>
+    </fieldset>
+
+    <fieldset class="vform__group">
+      <legend>Versand</legend>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="Versand" value="Per Post" checked /><span>Per Post</span></label>
+        <label class="chip"><input type="radio" name="Versand" value="Abholung im Store" /><span>Abholung im Store</span></label>
+      </div>
+      <div class="fields" data-address>
+        <label class="field field--wide">
+          <span>Straße und Hausnummer *</span>
+          <input type="text" name="Straße" autocomplete="street-address" required />
+        </label>
+        <label class="field">
+          <span>PLZ *</span>
+          <input type="text" name="PLZ" autocomplete="postal-code" inputmode="numeric" required />
+        </label>
+        <label class="field">
+          <span>Ort *</span>
+          <input type="text" name="Ort" autocomplete="address-level2" required />
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="vform__group">
+      <legend>Ihre Angaben</legend>
+      <div class="fields">
+        <label class="field">
+          <span>Name *</span>
+          <input type="text" name="Name" autocomplete="name" required />
+        </label>
+        <label class="field">
+          <span>E-Mail *</span>
+          <input type="email" name="E-Mail" autocomplete="email" required aria-describedby="vform-email-error" data-email />
+          <small class="field__error" id="vform-email-error" data-email-error></small>
+        </label>
+        <label class="field">
+          <span>Telefon (optional)</span>
+          <input type="tel" name="Telefon" autocomplete="tel" />
+        </label>
+        <label class="field field--wide">
+          <span>Persönliche Nachricht (optional)</span>
+          <textarea name="Nachricht" rows="3"></textarea>
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="vform__submit">
+      <button type="submit" class="btn vform__button" data-submit>
+        <span data-submit-label>Gutschein bestellen – {v.defaultAmount} €</span> <Icon name="arrow" />
+      </button>
+      <p class="vform__error" role="alert" data-form-error></p>
+      <p class="vform__note">{v.paymentNote}</p>
+    </div>
+  </form>
+
+  <div class="vform__thanks" data-thanks hidden tabindex="-1">
+    <p class="vform__thanks-title">{v.thanksTitle}</p>
+    <p>
+      Ihr E-Mail-Programm hat sich mit Ihrer Bestellung geöffnet. Bitte senden Sie die E-Mail ab.
+      Falls sich nichts geöffnet hat, schreiben Sie uns an <a href={`mailto:${contact.email}`}>{contact.email}</a>
+      oder rufen Sie uns an: <a href={`tel:${contact.phoneLink}`}>{contact.phone}</a>.
+    </p>
+    <button type="button" class="vform__again" data-again>Formular erneut anzeigen</button>
+  </div>
+</div>
+
+<script>
+  const EMAIL_MSG = 'Bitte geben Sie eine gültige E-Mail-Adresse mit @-Zeichen ein.';
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  document.querySelectorAll<HTMLElement>('[data-vform]').forEach((root) => {
+    const form = root.querySelector<HTMLFormElement>('[data-vform-form]')!;
+    const thanks = root.querySelector<HTMLElement>('[data-thanks]')!;
+    const address = form.querySelector<HTMLElement>('[data-address]')!;
+    const custom = form.querySelector<HTMLInputElement>('[data-custom-amount]')!;
+    const email = form.querySelector<HTMLInputElement>('[data-email]')!;
+    const emailError = form.querySelector<HTMLElement>('[data-email-error]')!;
+    const button = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const label = form.querySelector<HTMLElement>('[data-submit-label]')!;
+    const formError = form.querySelector<HTMLElement>('[data-form-error]')!;
+    const value = (name: string) => ((form.elements.namedItem(name) as HTMLInputElement | null)?.value ?? '').trim();
+    const checked = (name: string) => form.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`);
+
+    /** The own amount wins once something is typed there */
+    const amount = () => {
+      if (custom.value.trim() !== '') {
+        const own = Number(custom.value);
+        return own >= 1 ? own : 0;
+      }
+      return Number(checked('Betrag')?.dataset.amount ?? 0);
+    };
+    const byPost = () => checked('Versand')?.value === 'Per Post';
+    const firstInvalid = (): HTMLInputElement | undefined => {
+      if (amount() <= 0) return custom;
+      return [...form.querySelectorAll<HTMLInputElement>('input[required]')]
+        .filter((i) => !(i.closest<HTMLElement>('[data-address]')?.hidden ?? false))
+        .find((i) => !i.value.trim() || (i === email && !EMAIL_RE.test(i.value.trim())));
+    };
+
+    const update = () => {
+      address.hidden = !byPost();
+      label.textContent = amount() > 0 ? `Gutschein bestellen – ${amount()} €` : 'Gutschein bestellen';
+      const typed = email.value.trim();
+      emailError.textContent = typed && !typed.includes('@') ? EMAIL_MSG : '';
+      email.setAttribute('aria-invalid', emailError.textContent ? 'true' : 'false');
+      const ready = !firstInvalid();
+      button.classList.toggle('is-ready', ready);
+      if (ready) formError.textContent = '';
+    };
+
+    // Typing an own amount unselects the buttons; picking a button clears the own amount
+    custom.addEventListener('input', () => {
+      if (custom.value.trim() !== '') form.querySelectorAll<HTMLInputElement>('input[name="Betrag"]').forEach((r) => (r.checked = false));
+    });
+    form.querySelectorAll<HTMLInputElement>('input[name="Betrag"]').forEach((r) => r.addEventListener('change', () => (custom.value = '')));
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    update();
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const bad = firstInvalid();
+      if (bad) {
+        formError.textContent = bad === email && email.value.trim() ? EMAIL_MSG : 'Bitte füllen Sie alle Pflichtfelder aus.';
+        bad.focus();
+        return;
+      }
+      const lines = [
+        'Guten Tag,',
+        '',
+        'hiermit bestelle ich einen Gutschein:',
+        '',
+        `Betrag: ${amount()} €`,
+        `Versand: ${byPost() ? 'Per Post' : 'Abholung im Store'}`,
+        ...(byPost() ? [`Adresse: ${value('Straße')}, ${value('PLZ')} ${value('Ort')}`] : []),
+        '',
+        `Name: ${value('Name')}`,
+        `E-Mail: ${value('E-Mail')}`,
+        ...(value('Telefon') ? [`Telefon: ${value('Telefon')}`] : []),
+        ...(value('Nachricht') ? ['', 'Persönliche Nachricht:', value('Nachricht')] : []),
+        '',
+        'Viele Grüße',
+        value('Name'),
+      ];
+      const subject = `Gutschein-Bestellung: ${amount()} €`;
+      const href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+      root.dataset.lastMailto = href;
+      // (window as any).__voucherDryRun lets a test check the e-mail without opening a mail program
+      if (!(window as any).__voucherDryRun) window.location.href = href;
+      form.hidden = true;
+      thanks.hidden = false;
+      thanks.focus();
+    });
+
+    root.querySelector('[data-again]')!.addEventListener('click', () => {
+      thanks.hidden = true;
+      form.hidden = false;
+      button.focus();
+    });
+  });
+</script>
+
+<style>
+  .vform {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: clamp(20px, 3.5vw, 40px);
+    text-align: left;
+  }
+  .vform__form { display: grid; gap: 28px; }
+  .vform__form[hidden], .vform__thanks[hidden], [data-address][hidden] { display: none; }
+
+  .vform__group { border: 0; margin: 0; padding: 0; display: grid; gap: 14px; min-width: 0; }
+  .vform__group legend {
+    padding: 0;
+    margin-bottom: 14px;
+    font-family: var(--font-serif);
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { position: relative; }
+  .chip input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .chip span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    min-width: 84px;
+    padding: 0 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+    font-weight: 500;
+    transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease), color 0.2s var(--ease);
+  }
+  .chip:hover span { border-color: var(--ink-3); }
+  .chip input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+  .field { display: grid; gap: 6px; align-content: start; }
+  .field--wide { grid-column: 1 / -1; }
+  .field--amount { max-width: 260px; }
+  .field > span { font-size: 14px; font-weight: 600; color: var(--ink-2); }
+  .field input, .field textarea {
+    width: 100%;
+    min-height: 48px;
+    font: inherit;
+    font-size: 16px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 11px 14px;
+  }
+  .field textarea { resize: vertical; }
+  .field input:focus-visible, .field textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+  .field input[aria-invalid='true'] { border-color: #b3261e; }
+  .field__error { color: #b3261e; font-size: 14px; }
+  .field__error:empty { display: none; }
+
+  .vform__submit { display: grid; gap: 12px; justify-items: start; }
+  .vform__button { background: #fbd9ad; color: var(--ink-2); min-height: 52px; }
+  .vform__button.is-ready { background: var(--accent); color: var(--ink); }
+  .vform__button.is-ready:hover { background: #ff9a1a; }
+  .vform__button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .vform__error { color: #b3261e; font-weight: 600; font-size: 15px; }
+  .vform__error:empty { display: none; }
+  .vform__note { font-size: 14px; color: var(--ink-3); }
+
+  .vform__thanks { display: grid; gap: 14px; color: var(--ink-2); }
+  .vform__thanks:focus { outline: none; }
+  .vform__thanks-title { font-family: var(--font-serif); font-size: 24px; font-weight: 600; color: var(--ink); }
+  .vform__again {
+    justify-self: start;
+    font: inherit;
+    font-weight: 600;
+    color: var(--ink);
+    background: none;
+    border: 0;
+    padding: 8px 0;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 640px) {
+    .fields { grid-template-columns: 1fr; }
+    .field--amount { max-width: none; }
+    .vform__submit { justify-items: stretch; }
+    .vform__button { justify-content: center; }
+  }
+</style>

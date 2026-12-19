@@ -19,6 +19,9 @@ type IconName = 'person' | 'scissors' | 'gift' | 'voucher' | 'parking';
           <span class="service__icon"><Icon name={item.icon as IconName} size={26} /></span>
           <h3 class="service__title">{item.title}</h3>
           <p class="service__text">{item.text}</p>
+          {'href' in item && item.href && (
+            <a class="service__link" href={item.href}>{item.linkLabel} <Icon name="arrow" size={16} /></a>
+          )}
         </li>
       ))}
     </ul>
@@ -26,6 +29,18 @@ type IconName = 'person' | 'scissors' | 'gift' | 'voucher' | 'parking';
 </section>
 
 <style>
+  .service__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .service__link:hover { color: var(--ink); }
   .services__grid {
     list-style: none;
     margin: 0;

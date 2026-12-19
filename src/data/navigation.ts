@@ -5,6 +5,7 @@ export const navigation = [
   { label: 'Marken', href: '#marken' },
   { label: 'Service', href: '#service' },
   { label: 'Events', href: 'events/' },
+  { label: 'Gutschein', href: 'gutschein/' },
   { label: 'Karriere', href: 'karriere/' },
 ];
 

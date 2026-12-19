@@ -108,7 +108,7 @@ export const site = {
       { icon: 'person', title: 'Persönliche Stilberatung', text: 'Individuelle Beratung für Ihren Look, mit Zeit und echtem Interesse an Ihrem Stil.' },
       { icon: 'scissors', title: 'Änderungsservice', text: 'Wir passen Ihre neuen Lieblingsstücke direkt bei uns im Haus an.' },
       { icon: 'gift', title: 'Geschenkverpackung', text: 'Auf Wunsch verpacken wir Ihren Einkauf ansprechend zum Verschenken.' },
-      { icon: 'voucher', title: 'Gutscheine', text: 'Der passende Gutschein für jeden Anlass. Erhältlich im Haus oder telefonisch bestellt.' },
+      { icon: 'voucher', title: 'Gutscheine', text: 'Der passende Gutschein für jeden Anlass. Erhältlich im Haus, telefonisch oder hier online bestellt.', href: '#gutschein', linkLabel: 'Gutschein bestellen' },
       { icon: 'parking', title: 'Parken', text: 'Zahlreiche Parkplätze in unmittelbarer Nähe zum Haus am Kirchplatz.' },
     ],
   },
@@ -123,6 +123,17 @@ export const site = {
       'Lieblingsstück', 'American Vintage', 'JcSophie', 'Street One', 'Monari', 'More & More',
       'Nowadays', 'Raffaello Rossi', 'Replay', 'Selected Homme', 'Yaya', 'PNTS', 'Brax',
     ],
+  },
+
+  voucher: {
+    eyebrow: 'Gutschein',
+    title: 'Der Gutschein für besondere Anlässe',
+    text: 'Verschenken Sie die Freude am Einkaufen bei uns im Haus. Wählen Sie einen Betrag, und wir senden den Gutschein per Post oder legen ihn zur Abholung im Store für Sie bereit.',
+    openLabel: 'Gutschein bestellen',
+    amounts: [25, 50, 100, 200],
+    defaultAmount: 50,
+    paymentNote: 'Bezahlung bei Abholung im Store oder per Rechnung. Wir melden uns zur Bestätigung.',
+    thanksTitle: 'Danke für Ihre Bestellung!',
   },
 
   eventsTeaser: {

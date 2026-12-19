@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import VoucherForm from '../components/VoucherForm.astro';
+import { site } from '../data/site';
+
+const v = site.voucher;
+---
+
+<Base title="Gutschein" description="Gutschein vom Modehaus Bauer in Bad Rappenau bestellen: Betrag wählen, per Post erhalten oder im Store abholen.">
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">{v.eyebrow}</p>
+      <h1 class="h1 page-hero__title voucher-title">{v.title}</h1>
+      <p class="page-hero__text">{v.text}</p>
+    </div>
+  </section>
+
+  <section class="section voucher-page">
+    <div class="container voucher-page__inner">
+      <VoucherForm />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .voucher-title { max-width: 18ch; }
+  .voucher-page { padding-top: clamp(16px, 3vw, 32px); }
+  .voucher-page__inner > :global(.vform) { max-width: 900px; }
+</style>

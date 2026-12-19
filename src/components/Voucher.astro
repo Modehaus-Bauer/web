@@ -1,0 +1,96 @@
+---
+/** Start page section: short intro and a button that unfolds the voucher form. */
+import VoucherForm from './VoucherForm.astro';
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+
+const v = site.voucher;
+---
+
+<section id="gutschein" class="section section--alt voucher" aria-labelledby="voucher-title">
+  <div class="container voucher__inner">
+    <div class="section-head section-head--center" data-reveal>
+      <p class="eyebrow">{v.eyebrow}</p>
+      <h2 id="voucher-title" class="h2">{v.title}</h2>
+      <p>{v.text}</p>
+    </div>
+
+    <div class="voucher__toggle-wrap">
+      <button type="button" class="btn btn--accent voucher__toggle" aria-expanded="false" aria-controls="voucher-panel" data-voucher-toggle>
+        {v.openLabel} <span class="voucher__chevron" aria-hidden="true"><Icon name="plus" size={18} /></span>
+      </button>
+    </div>
+
+    <div id="voucher-panel" class="voucher__panel" data-voucher-panel hidden>
+      <div class="voucher__panel-inner">
+        <VoucherForm />
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-voucher-toggle]');
+  const panel = document.querySelector<HTMLElement>('[data-voucher-panel]');
+
+  if (toggle && panel) {
+    const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const setOpen = (open: boolean, animate = true) => {
+      if ((toggle.getAttribute('aria-expanded') === 'true') === open) return;
+      toggle.setAttribute('aria-expanded', String(open));
+      if (!animate || reduced()) {
+        panel.hidden = !open;
+        panel.style.height = '';
+        return;
+      }
+      if (open) panel.hidden = false;
+      const full = panel.scrollHeight;
+      panel.style.height = open ? '0px' : `${full}px`;
+      panel.offsetHeight; // start the transition from here
+      panel.style.height = open ? `${full}px` : '0px';
+      // Finish on the panel's own transitionend, or after the duration in case it never fires
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        panel.removeEventListener('transitionend', onEnd);
+        panel.style.height = '';
+        if (toggle.getAttribute('aria-expanded') !== 'true') panel.hidden = true;
+      };
+      const onEnd = (e: TransitionEvent) => {
+        if (e.target === panel) finish();
+      };
+      panel.addEventListener('transitionend', onEnd);
+      window.setTimeout(finish, 600);
+    };
+
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+
+    // Opened with #gutschein in the address, or from a link to it on this page
+    const fromHash = (animate: boolean) => {
+      if (location.hash === '#gutschein') setOpen(true, animate);
+    };
+    fromHash(false);
+    window.addEventListener('hashchange', () => fromHash(true));
+    document.addEventListener('click', (e) => {
+      if ((e.target as Element).closest?.('a[href$="#gutschein"]')) setOpen(true);
+    });
+  }
+</script>
+
+<style>
+  .voucher__inner { max-width: 900px; }
+  .voucher .section-head { margin-bottom: 32px; }
+  .voucher__toggle-wrap { display: flex; justify-content: center; }
+  .voucher__chevron { display: inline-flex; transition: transform 0.4s var(--ease); }
+  .voucher__toggle[aria-expanded='true'] .voucher__chevron { transform: rotate(45deg); }
+
+  .voucher__panel { overflow: hidden; transition: height 0.5s var(--ease); }
+  .voucher__panel[hidden] { display: none; }
+  .voucher__panel-inner { padding-top: 32px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .voucher__panel, .voucher__chevron { transition: none; }
+  }
+</style>
