@@ -73,8 +73,8 @@ async function load(): Promise<InstagramPost[]> {
         permalink: p.permalink ?? profileUrl,
         // Behold's ready-sized images first; videos fall back to their still image
         imageUrl:
-          p.sizes?.medium?.mediaUrl ??
           p.sizes?.large?.mediaUrl ??
+          p.sizes?.medium?.mediaUrl ??
           (p.mediaType === 'VIDEO' ? p.thumbnailUrl : p.mediaUrl) ??
           p.thumbnailUrl ??
           '',

@@ -53,7 +53,7 @@ export const site = {
     handle: '@modehaus_bauer',
     profileUrl: 'https://www.instagram.com/modehaus_bauer/',
     /** Behold JSON feed, e.g. 'https://feeds.behold.so/AbC123'. Empty: sample tiles are shown. Not a secret. */
-    feedUrl: '',
+    feedUrl: 'https://feeds.behold.so/n0C9MldTvgPwDOpgxdPr',
     /** How many posts the grid shows (Behold's free plan delivers 6) */
     count: 6,
   },

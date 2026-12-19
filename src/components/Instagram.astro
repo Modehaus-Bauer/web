@@ -15,7 +15,8 @@ const posts = await getInstagramPosts();
 /** Download one Instagram photo into the build; undefined if that fails */
 async function instagramImage(src: string) {
   try {
-    return await getImage({ src, inferSize: true, width: 640, height: 640, fit: 'cover', format: 'webp' });
+    // About 560px wide: sharp in the grid, and no bigger than Behold's large size
+    return await getImage({ src, inferSize: true, width: 560, format: 'webp' });
   } catch (err) {
     console.warn(`[instagram] Skipping one photo: ${(err as Error).message}`);
     return undefined;
@@ -54,7 +55,7 @@ const shortCaption = (text: string) => (text.length > 120 ? `${text.slice(0, 117
         : live.map((p, i) => (
             <li data-reveal style={`--reveal-delay: ${i * 60}ms`}>
               <a class="instagram__tile" href={p.permalink} target="_blank" rel="noopener" aria-label={p.caption ? `Instagram-Beitrag: ${shortCaption(p.caption)}` : 'Beitrag auf Instagram ansehen'}>
-                <img src={p.img!.src} width="640" height="640" alt="" loading="lazy" decoding="async" />
+                <img src={p.img!.src} width={p.img!.attributes.width} height={p.img!.attributes.height} alt="" loading="lazy" decoding="async" />
                 <span class="instagram__overlay" aria-hidden="true"><Icon name="instagram" size={26} /></span>
               </a>
             </li>
@@ -101,6 +102,7 @@ const shortCaption = (text: string) => (text.length > 120 ? `${text.slice(0, 117
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center 30%; /* most posts are upright reels: keep faces in the square */
     transition: transform 0.6s var(--ease);
   }
   .instagram__overlay {
