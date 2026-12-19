@@ -70,11 +70,15 @@ h1, h2, h3, h4 {
 
 p { margin: 0; text-wrap: pretty; }
 
-/* German: break long words cleanly in running text (not in headings, buttons or the menu) */
-p, li, dd, td, figcaption, blockquote {
+/* German: break only really long words, and only in running text (not headings, buttons, cards or
+   the menu). On phones the columns are narrow, so all paragraphs may break long words there. */
+.body-text p, .prose p, .legal__body p, .legal__body li {
   hyphens: auto;
   -webkit-hyphens: auto;
-  hyphenate-limit-chars: 10 4 4;
+  hyphenate-limit-chars: 12 5 5;
+}
+@media (max-width: 600px) {
+  p, li, dd { hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 12 5 5; }
 }
 
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }

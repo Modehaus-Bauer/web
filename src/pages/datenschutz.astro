@@ -1,6 +1,12 @@
 ---
 import Legal from '../layouts/Legal.astro';
 /* Text taken word for word from the Datenschutzerklärung on www.bauer-badrappenau.de (December 2026). */
+
+/**
+ * New sections 16-18 (voucher form, Instagram, Google Maps) are a draft that still needs a legal check.
+ * Off: they are not on the page. Once checked, set this to true and remove the "Entwurf" label and its styles.
+ */
+const showDraftSections = false;
 ---
 
 <Legal title="Datenschutzerklärung">
@@ -151,7 +157,7 @@ import Legal from '../layouts/Legal.astro';
   Vor einer Bereitstellung personenbezogener Daten durch den Betroffenen muss sich der Betroffene an einen unserer Mitarbeiter wenden. Unser Mitarbeiter klärt den Betroffenen einzelfallbezogen darüber auf, ob die Bereitstellung der personenbezogenen Daten gesetzlich oder vertraglich vorgeschrieben oder für den Vertragsabschluss erforderlich ist, ob eine Verpflichtung besteht, die personenbezogenen Daten bereitzustellen, und welche Folgen die Nichtbereitstellung der personenbezogenen Daten hätte.</p>
   <h2>15. Bestehen einer automatisierten Entscheidungsfindung</h2>
   <p>Als verantwortungsbewusstes Unternehmen verzichten wir auf eine automatische Entscheidungsfindung oder ein Profiling.</p>
-  <!-- ENTWURF (neu, noch nicht rechtlich geprüft): Abschnitte 16 bis 18. Vor dem Livegang prüfen und den Hinweis entfernen. -->
+  {showDraftSections && (
   <div class="draft">
     <p class="draft__label">Entwurf, bitte prüfen: neue Abschnitte 16 bis 18</p>
 
@@ -167,6 +173,7 @@ import Legal from '../layouts/Legal.astro';
     <p>Im Bereich „Besuch &amp; Kontakt“ können Sie eine Karte von Google Maps anzeigen lassen. Die Karte wird erst geladen, wenn Sie auf „Karte anzeigen“ klicken. Vorher wird keine Verbindung zu Google hergestellt.</p>
     <p>Nach dem Klick lädt Ihr Browser die Karte von Servern der Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Dabei werden insbesondere Ihre IP-Adresse und technische Angaben zu Ihrem Browser an Google übertragen, auch an Server in den USA. Rechtsgrundlage ist Ihre Einwilligung durch den Klick (Art. 6 Abs. 1 lit. a DSGVO), die Sie jederzeit für die Zukunft widerrufen können, indem Sie die Seite neu laden. Weitere Informationen finden Sie in der Datenschutzerklärung von Google: https://policies.google.com/privacy.</p>
   </div>
+  )}
 
   <p>Diese Datenschutzerklärung wurde durch den Datenschutzerklärungs-Generator der DGD Deutsche Gesellschaft für Datenschutz GmbH, die als <a href="https://dg-datenschutz.de/datenschutz-dienstleistungen/externer-datenschutzbeauftragter/" target="_blank" rel="noopener">externer Datenschutzbeauftragter</a> tätig ist, in Kooperation mit dem <a href="https://www.wbs-law.de/" target="_blank" rel="noopener">Datenschutz Anwalt Christian Solmecke</a> erstellt.</p>
 

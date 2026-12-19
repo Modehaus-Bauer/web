@@ -198,6 +198,12 @@ export const site = {
     defaultAmount: 50,
     paymentNote: 'Bezahlung bei Abholung im Store oder per Rechnung. Wir melden uns zur Bestätigung.',
     thanksTitle: 'Danke für Ihre Bestellung!',
+    /** The three steps beside the form on /gutschein/ */
+    steps: [
+      { title: 'Betrag und Versand wählen', text: 'Ein fester Betrag oder Ihr Wunschbetrag, per Post oder zur Abholung im Store.' },
+      { title: 'Bestellung absenden', text: 'Ihr E-Mail-Programm öffnet sich mit der fertigen Nachricht an uns. Einfach abschicken.' },
+      { title: 'Wir melden uns', text: 'Wir bestätigen Ihre Bestellung. Bezahlt wird bei Abholung im Store oder per Rechnung.' },
+    ],
   },
 
   eventsTeaser: {

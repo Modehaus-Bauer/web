@@ -91,11 +91,16 @@ const groups = [
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: clamp(10px, 1.4vw, 16px);
+    /* Wrapping rows; an unfinished last row sits in the middle instead of trailing off to the left */
+    --cols: 5;
+    --gap: clamp(10px, 1.4vw, 16px);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--gap);
   }
   .brand-tile {
+    flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
     display: grid;
     grid-template-rows: 1fr auto;
     justify-items: center;
@@ -122,10 +127,10 @@ const groups = [
   .brands-note { padding-block: clamp(40px, 5vw, 64px); }
   .brands-note p { max-width: 70ch; color: var(--ink-2); }
 
-  @media (max-width: 1100px) { .brand-grid { grid-template-columns: repeat(4, 1fr); } }
-  @media (max-width: 800px) { .brand-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 1100px) { .brand-grid { --cols: 4; } }
+  @media (max-width: 800px) { .brand-grid { --cols: 3; } }
   @media (max-width: 560px) {
-    .brand-grid { grid-template-columns: repeat(2, 1fr); }
+    .brand-grid { --cols: 2; }
     .brand-tile { min-height: 120px; padding: 18px 12px 14px; }
     .brand-tile__logo img { height: calc(24px * var(--logo-scale, 1)); }
   }

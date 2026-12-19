@@ -24,7 +24,7 @@ const { contact } = site;
   >
     <fieldset class="vform__group">
       <legend>Betrag</legend>
-      <div class="chips">
+      <div class="chips chips--amounts">
         {v.amounts.map((a) => (
           <label class="chip">
             <input type="radio" name="Betrag" value={`${a} €`} data-amount={a} checked={a === v.defaultAmount} />
@@ -221,6 +221,13 @@ const { contact } = site;
   }
 
   .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  @media (max-width: 480px) {
+    /* Phones: the four amounts in one even row, the two delivery options side by side */
+    .chips--amounts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .chips--amounts .chip span { min-width: 0; width: 100%; padding: 0 6px; }
+    .chips:not(.chips--amounts) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .chips:not(.chips--amounts) .chip span { width: 100%; padding: 0 6px; font-size: 14px; white-space: nowrap; }
+  }
   .chip { position: relative; }
   .chip input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
   .chip span {
