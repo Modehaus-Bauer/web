@@ -1,80 +1,47 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { haus } from '../data/haus';
 import { url } from '../lib/url';
-import lines from '../assets/haus-lines.json';
+import pencilSrc from '../assets/images/haus-bleistift.webp';
+import linesSrc from '../assets/images/haus-linien.webp';
+
+// The drawing loads one size of each picture (the colour one matches the finished picture).
+const drawW = 1400;
+const [pencil, lines, color] = await Promise.all([
+  getImage({ src: pencilSrc, width: drawW, format: 'webp', quality: 70 }),
+  getImage({ src: linesSrc, width: drawW, format: 'webp', quality: 70 }),
+  getImage({ src: haus.sketch, width: drawW, format: 'webp', quality: 80 }),
+]);
 ---
 
 <Base title="Das Haus" description="Die Geschichte des Modehaus Bauer: von der Schneiderwerkstatt in Bonfeld 1925 zum Modehaus am Kirchplatz in Bad Rappenau, geführt von der Familie Bauer.">
-  <!-- The hero. With JS and motion allowed, it stays pinned for a while and the sketch draws itself as you scroll. -->
-  <div class="haus-stage" data-haus-stage>
-    <section class="page-hero haus-hero">
-      <div class="container haus-hero__inner">
-        <div class="haus-hero__copy">
-          <p class="eyebrow">{haus.eyebrow}</p>
-          <h1 class="h1 haus-hero__title">{haus.title} <span class="haus-hero__accent">{haus.titleAccent}</span></h1>
-          <p class="page-hero__text">{haus.intro}</p>
-        </div>
-        <div class="haus-hero__art sketch">
-          <Image class="sketch__shade" src={haus.sketch} alt="" aria-hidden="true" widths={[480, 720, 960]} sizes="(max-width: 900px) 100vw, 520px" loading="eager" />
-          <Image class="sketch__color" src={haus.sketch} alt={haus.sketchAlt} widths={[480, 720, 960]} sizes="(max-width: 900px) 100vw, 520px" loading="eager" />
-          <svg class="sketch__lines" viewBox={`0 0 ${haus.sketch.width} ${haus.sketch.height}`} aria-hidden="true" focusable="false">
-            {lines.map((d) => <path d={d} pathLength="1" />)}
-          </svg>
-        </div>
-      </div>
-    </section>
+  <section class="page-hero haus-hero">
+    <div class="container">
+      <p class="eyebrow">{haus.eyebrow}</p>
+      <h1 class="h1 haus-hero__title">{haus.title} <span class="haus-hero__accent">{haus.titleAccent}</span></h1>
+      <p class="page-hero__text">{haus.intro}</p>
+    </div>
+  </section>
+
+  <!-- The house, large. With motion allowed it stays in place for a while and is sketched as you scroll
+       (src/scripts/haus-drawing.ts); otherwise it is simply the picture. -->
+  <div class="draw-stage" data-draw-stage data-pencil={pencil.src} data-lines={lines.src} data-color={color.src}>
+    <figure class="drawing">
+      <Image class="drawing__picture" src={haus.sketch} alt={haus.sketchAlt} format="webp" quality={80} widths={[640, 960, 1400]} sizes="(max-width: 1400px) 100vw, 1320px" loading="eager" />
+      <canvas class="drawing__canvas" aria-hidden="true"></canvas>
+    </figure>
   </div>
   <script is:inline>
-    (function () {
-      var stage = document.querySelector('[data-haus-stage]');
-      if (!stage || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
-      stage.classList.add('is-drawing');
-      var art = stage.querySelector('.sketch');
-      var paths = Array.prototype.slice.call(stage.querySelectorAll('.sketch__lines path'));
-      var n = paths.length;
-      var last = new Array(n);
-      var intro = 0;
-      var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
-      var span = function (p, a, b) { return clamp((p - a) / (b - a)); };
-
-      function progress() {
-        var travel = stage.offsetHeight - stage.firstElementChild.offsetHeight;
-        if (travel <= 0) return 1;
-        return clamp(-stage.getBoundingClientRect().top / travel);
-      }
-      function render() {
-        var p = Math.max(progress(), intro);
-        // 1) pencil lines, big shapes first, each stroke a little after the one before
-        var draw = span(p, 0, 0.45);
-        for (var i = 0; i < n; i++) {
-          var start = (i / n) * 0.7;
-          var v = Math.round((1 - span(draw, start, start + 0.3)) * 1000) / 1000;
-          if (last[i] !== v) { paths[i].style.strokeDashoffset = v; last[i] = v; }
-        }
-        // 2) graphite shading sweeps in from the left, 3) colour fades in and the lines fade back
-        art.style.setProperty('--shade', (span(p, 0.4, 0.75) * 130 - 15).toFixed(1) + '%');
-        art.style.setProperty('--color', span(p, 0.72, 1).toFixed(3));
-        art.style.setProperty('--lines', (1 - span(p, 0.8, 1)).toFixed(3));
-      }
-      var queued = false;
-      function onScroll() {
-        if (queued) return;
-        queued = true;
-        requestAnimationFrame(function () { queued = false; render(); });
-      }
-      // A first few strokes on arrival, so it is clear something is being drawn
-      var t0 = performance.now();
-      (function tick(t) {
-        intro = 0.1 * Math.min(1, (t - t0) / 1400);
-        render();
-        if (intro < 0.1) requestAnimationFrame(tick);
-      })(t0);
-      addEventListener('scroll', onScroll, { passive: true });
-      addEventListener('resize', onScroll);
-    })();
+    if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      document.querySelector('[data-draw-stage]').classList.add('is-drawing');
+    }
+  </script>
+  <script>
+    import { initHausDrawing } from '../scripts/haus-drawing';
+    const stage = document.querySelector<HTMLElement>('[data-draw-stage]');
+    if (stage?.classList.contains('is-drawing')) initHausDrawing(stage);
   </script>
 
   <article class="section story-text" aria-label="Unsere Geschichte">
@@ -104,41 +71,25 @@ import lines from '../assets/haus-lines.json';
 </Base>
 
 <style>
-  .haus-hero__inner {
-    display: grid;
-    grid-template-columns: 1.1fr 0.9fr;
-    gap: clamp(32px, 6vw, 80px);
-    align-items: center;
-  }
   .haus-hero__title { max-width: 14ch; }
   .haus-hero__accent { color: var(--accent); }
-  /* The sketch: without the drawing effect only the colour picture shows, exactly as before. */
-  .sketch { position: relative; mix-blend-mode: multiply; }
-  .sketch :global(img) { display: block; width: 100%; height: auto; }
-  .sketch__shade, .sketch__lines { display: none; }
 
-  /* The drawing effect (added by the script when motion is allowed) */
-  .haus-stage.is-drawing { height: calc(100svh + 120svh); }
-  .is-drawing .haus-hero { position: sticky; top: var(--header-h); min-height: calc(100svh - var(--header-h)); display: grid; align-content: center; }
-  .is-drawing .sketch__shade,
-  .is-drawing .sketch__lines { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
-  .is-drawing .sketch :global(.sketch__shade) {
-    filter: grayscale(1) contrast(1.08) brightness(1.04);
-    -webkit-mask-image: linear-gradient(100deg, #000 calc(var(--shade, -15%) - 15%), transparent calc(var(--shade, -15%) + 15%));
-    mask-image: linear-gradient(100deg, #000 calc(var(--shade, -15%) - 15%), transparent calc(var(--shade, -15%) + 15%));
+  /* The large drawing. Width: the content width, but never taller than the screen allows. */
+  .draw-stage {
+    --w: min(1320px, calc(100vw - 2 * var(--gutter)), calc((100svh - var(--header-h) - 56px) * 1.754));
+    padding-bottom: clamp(24px, 4vw, 48px);
   }
-  .is-drawing .sketch :global(.sketch__color) { position: relative; z-index: 1; opacity: var(--color, 0); }
-  .is-drawing .sketch__lines { z-index: 2; opacity: var(--lines, 1); }
-  .sketch__lines path {
-    fill: none;
-    stroke: #3a352c;
-    stroke-width: 0.9px;
-    vector-effect: non-scaling-stroke;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-  }
+  .drawing { position: relative; width: var(--w); margin: 0 auto; mix-blend-mode: multiply; }
+  .drawing :global(.drawing__picture) { display: block; width: 100%; height: auto; }
+  .drawing__canvas { display: none; }
+
+  /* While drawing: the picture waits underneath, the canvas shows the sketch; the figure stays put. */
+  .draw-stage.is-drawing { height: calc(var(--w) * 0.5701 + 230svh); }
+  .is-drawing .drawing { position: sticky; top: calc((100svh + var(--header-h)) / 2 - var(--w) * 0.285); }
+  .is-drawing .drawing__canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+  .is-drawing .drawing :global(.drawing__picture) { opacity: 0; }
+  .is-drawing .drawing.is-done :global(.drawing__picture) { opacity: 1; }
+  .is-drawing .drawing.is-done .drawing__canvas { visibility: hidden; }
 
   /* One calm reading column; photos run a little wider than the text. */
   .prose {
@@ -183,10 +134,8 @@ import lines from '../assets/haus-lines.json';
   .story-closing__link:hover { color: var(--ink); }
 
   @media (max-width: 900px) {
-    .haus-hero__inner { grid-template-columns: 1fr; }
-    /* Phones: picture above the text, and a shorter pinned stretch */
-    .haus-stage.is-drawing { height: calc(100svh + 70svh); }
-    .is-drawing .haus-hero__art { order: -1; }
+    /* Phones and tablets: a shorter stretch while it draws */
+    .draw-stage.is-drawing { height: calc(var(--w) * 0.5701 + 110svh); }
   }
   @media (max-width: 700px) {
     .prose { font-size: 17px; }
