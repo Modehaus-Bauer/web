@@ -1,6 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import { site } from '../data/site';
+import Icon from './Icon.astro';
+import { url } from '../lib/url';
 
 const { store } = site;
 ---
@@ -12,7 +14,10 @@ const { store } = site;
         <p class="eyebrow">{store.eyebrow}</p>
         <h2 id="store-title" class="h2">{store.title}</h2>
       </div>
-      <p class="body-text">{store.text}</p>
+      <div>
+        <p class="body-text">{store.text}</p>
+        <a href={url('das-haus/')} class="link-arrow store__more">Mehr über unser Haus <Icon name="arrow" /></a>
+      </div>
     </div>
 
     <figure class="store__wide" data-reveal>
@@ -34,6 +39,7 @@ const { store } = site;
 </section>
 
 <style>
+  .store__more { margin-top: 18px; }
   .store__head {
     display: grid;
     grid-template-columns: 1fr 1fr;

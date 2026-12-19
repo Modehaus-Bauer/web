@@ -1,0 +1,128 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { haus } from '../data/haus';
+import { url } from '../lib/url';
+---
+
+<Base title="Das Haus" description="Die Geschichte des Modehaus Bauer in Bad Rappenau: ein Familienunternehmen seit 1925, heute in dritter Generation.">
+  <section class="page-hero haus-hero">
+    <div class="container haus-hero__inner">
+      <div>
+        <p class="eyebrow">{haus.eyebrow}</p>
+        <h1 class="h1 haus-hero__title">{haus.title} <span class="haus-hero__accent">{haus.titleAccent}</span></h1>
+        <p class="page-hero__text">{haus.intro}</p>
+      </div>
+      <div class="haus-hero__art">
+        <Image src={haus.sketch} alt={haus.sketchAlt} widths={[480, 720, 960]} sizes="(max-width: 900px) 100vw, 520px" loading="eager" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section timeline-section" aria-label="Unsere Geschichte">
+    <div class="container">
+      <ol class="timeline">
+        {haus.chapters.map((c) => (
+          <li class="step" data-reveal>
+            <p class="step__marker">{c.marker}</p>
+            <div class="step__body">
+              <h2 class="step__title">{c.title}</h2>
+              {c.text.map((t) => <p>{t}</p>)}
+              {'image' in c && c.image && (
+                <div class="step__media">
+                  <Image src={c.image} alt={c.imageAlt} widths={[480, 720, 1000]} sizes="(max-width: 900px) 100vw, 640px" style={c.imagePosition ? `object-position: ${c.imagePosition}` : undefined} />
+                </div>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--alt haus-cta">
+    <div class="container haus-cta__inner" data-reveal>
+      <h2 class="h2">{haus.cta.title}</h2>
+      <p>{haus.cta.text}</p>
+      <a class="btn btn--primary" href={`${url('')}#besuch`}>{haus.cta.label} <Icon name="arrow" /></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .haus-hero__inner {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: clamp(32px, 6vw, 80px);
+    align-items: center;
+  }
+  .haus-hero__title { max-width: 14ch; }
+  .haus-hero__accent { color: var(--accent); }
+  .haus-hero__art :global(img) { width: 100%; height: auto; mix-blend-mode: multiply; }
+
+  .timeline {
+    list-style: none;
+    margin: 0 auto;
+    padding: 0;
+    max-width: 980px;
+    position: relative;
+  }
+  /* The vertical line */
+  .timeline::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: 200px;
+    width: 1px;
+    background: var(--line);
+  }
+  .step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    padding-bottom: clamp(48px, 6vw, 80px);
+  }
+  .step:last-child { padding-bottom: 0; }
+  .step::before {
+    content: '';
+    position: absolute;
+    left: 194px;
+    top: 10px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--accent);
+  }
+  .step__marker {
+    padding-right: 36px;
+    text-align: right;
+    font-family: var(--font-serif);
+    font-size: clamp(20px, 2vw, 26px);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--accent-text);
+  }
+  .step__body { padding-left: 44px; color: var(--ink-2); font-size: 17px; line-height: 1.75; }
+  .step__title { font-size: clamp(24px, 2.6vw, 32px); color: var(--ink); margin-bottom: 14px; }
+  .step__body p + p { margin-top: 0.9em; }
+  .step__media { margin-top: 28px; }
+  .step__media :global(img) { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius); }
+
+  .haus-cta__inner { max-width: 640px; text-align: center; display: grid; gap: 18px; justify-items: center; }
+  .haus-cta__inner p { color: var(--ink-2); font-size: 17px; }
+
+  @media (max-width: 900px) {
+    .haus-hero__inner { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 700px) {
+    /* Phones: line on the left, year above the text */
+    .timeline::before { left: 6px; }
+    .step { grid-template-columns: 1fr; padding-left: 32px; }
+    .step::before { left: 0; top: 6px; }
+    .step__marker { text-align: left; padding-right: 0; margin-bottom: 6px; font-size: 18px; }
+    .step__body { padding-left: 0; font-size: 16px; }
+  }
+</style>
