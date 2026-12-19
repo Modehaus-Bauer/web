@@ -5,7 +5,7 @@ import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
 import { url } from '../lib/url';
 import heroImage from '../assets/images/hero-haus-skizze.png';
-import { getImage } from 'astro:assets';
+import { getImage, Font } from 'astro:assets';
 
 interface Props {
   title?: string;
@@ -26,6 +26,8 @@ const ogImage = await getImage({ src: heroImage, width: 1200, format: 'jpg' });
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <Font cssVariable="--font-sans" preload />
+    <Font cssVariable="--font-serif" preload={[{ weight: '600' }]} />
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
     <meta name="theme-color" content="#f5f4f0" />
 
@@ -46,9 +48,11 @@ const ogImage = await getImage({ src: heroImage, width: 1200, format: 'jpg' });
     </main>
     <Footer />
 
-    <script>
-      // Fade sections in as they scroll into view
-      const items = document.querySelectorAll<HTMLElement>('[data-reveal]');
+    <script is:inline>
+      // Fade sections in as they scroll into view. Runs inline (not deferred) so that what is
+      // already on screen at load is shown right away instead of flashing in a moment later.
+      const items = document.querySelectorAll('[data-reveal]');
+      const fold = window.innerHeight * 0.92;
       if ('IntersectionObserver' in window) {
         const io = new IntersectionObserver(
           (entries) => {
@@ -61,7 +65,10 @@ const ogImage = await getImage({ src: heroImage, width: 1200, format: 'jpg' });
           },
           { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
         );
-        items.forEach((el) => io.observe(el));
+        items.forEach((el) => {
+          if (el.getBoundingClientRect().top < fold) el.classList.add('is-visible', 'no-anim');
+          else io.observe(el);
+        });
       } else {
         items.forEach((el) => el.classList.add('is-visible'));
       }

@@ -1,8 +1,5 @@
-/* Fonts are bundled with the site (no Google Fonts request, which keeps it GDPR friendly) */
-@import '@fontsource/domine/500.css';
-@import '@fontsource/domine/600.css';
-@import '@fontsource/domine/700.css';
-@import '@fontsource-variable/work-sans/wght.css';
+/* Fonts (Work Sans, Domine) are bundled with the site, see `fonts` in astro.config.mjs.
+   They provide --font-sans and --font-serif; no Google Fonts request, which keeps it GDPR friendly. */
 
 /* ── Design tokens ─────────────────────────────────────────── */
 :root {
@@ -19,8 +16,6 @@
   --accent-text: #a85600; /* darker orange for small text, readable on beige */
   --accent-soft: #fbe4c8;
 
-  --font-serif: 'Domine', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Work Sans Variable', 'Work Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --radius: 6px;
   --container: 1240px;
@@ -187,7 +182,16 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em
     transition-delay: var(--reveal-delay, 0ms);
   }
   .js [data-reveal].is-visible { opacity: 1; transform: none; }
+  .js [data-reveal].no-anim { transition: none; }
 }
+
+/* ── Page changes: a short cross-fade instead of a hard cut (no JavaScript;
+      browsers without support simply navigate as usual) ──────────── */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.18s; }
+}
+.site-header { view-transition-name: site-header; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
