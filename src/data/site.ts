@@ -84,7 +84,7 @@ export const site = {
       {
         label: 'Heute',
         title: 'Inhabergeführt, mit kurzen Wegen',
-        text: 'Unser Team aus 15 bis 18 Menschen arbeitet eng zusammen, mit direktem Draht zur Inhaberfamilie. So entstehen klare Entscheidungen, echte Beratung und ein Sortiment, das wir selbst mit Überzeugung tragen würden.',
+        text: 'Unser Team aus 15 bis 18 Mitarbeitern arbeitet eng zusammen, mit direktem Draht zur Inhaberfamilie. So entstehen klare Entscheidungen, echte Beratung und ein Sortiment, das wir selbst mit Überzeugung tragen würden.',
         image: geschichteFamilie,
         imageAlt: 'Das Inhaberpaar im Modehaus Bauer',
         /** Keeps both faces in view when the photo is cropped */
@@ -95,14 +95,14 @@ export const site = {
       { value: '100+', label: 'Jahre am Kirchplatz' },
       { value: '1.000\u00a0m²', label: 'Verkaufsfläche' },
       { value: '25+', label: 'ausgewählte Marken' },
-      { value: '15+', label: 'Menschen im Team' },
+      { value: '15+', label: 'Mitarbeiter im Team' },
     ],
   },
 
   store: {
     eyebrow: 'Das Haus',
     title: 'Mehr als 1.000\u00a0m² für Ihren Stil',
-    text: 'Auf über 1.000\u00a0m² führen wir ein individuell zusammengestelltes Sortiment für Damen und Herren. Dazu kommt eine Franchise-Filiale, nur wenige Meter vom Haupthaus entfernt. Bei uns finden Sie Mode, die über das Standardsortiment hinausgeht, und Menschen, die sich Zeit für Sie nehmen.',
+    text: 'Auf über 1.000\u00a0m² führen wir ein individuell zusammengestelltes Sortiment für Damen und Herren. Dazu kommt eine Franchise-Filiale, nur wenige Meter vom Haupthaus entfernt. Bei uns finden Sie Mode, die über das Standardsortiment hinausgeht, und Mitarbeiter, die sich Zeit für Sie nehmen.',
     image: storeFlaeche,
     imageAlt: 'Blick auf die Verkaufsfläche im Modehaus Bauer',
     areas: [
@@ -157,7 +157,7 @@ export const site = {
   jobs: {
     eyebrow: 'Karriere',
     title: 'Werden Sie Teil unseres Teams',
-    text: 'Wir sind ein Team aus 15 bis 18 Menschen mit kurzen Wegen und direktem Draht zur Inhaberfamilie. Klare Entscheidungen, echte Mitgestaltung und Eigenverantwortung sind bei uns keine Floskeln.',
+    text: 'Wir sind ein Team aus 15 bis 18 Mitarbeitern mit kurzen Wegen und direktem Draht zur Inhaberfamilie. Klare Entscheidungen, echte Mitgestaltung und Eigenverantwortung sind bei uns keine Floskeln.',
     image: teamImage,
     imageAlt: 'Das Team des Modehaus Bauer zum 100-jährigen Jubiläum',
     /** Keeps the "100 JAHRE" lettering and all faces in view */
