@@ -125,7 +125,7 @@ export const site = {
         title: 'Inhabergeführt, mit kurzen Wegen',
         text: 'Unser Team aus 15 bis 18 Mitarbeitern arbeitet eng zusammen, mit direktem Draht zur Inhaberfamilie. So entstehen klare Entscheidungen, echte Beratung und ein Sortiment, das wir selbst mit Überzeugung tragen würden.',
         image: geschichteFamilie,
-        imageAlt: 'Das Inhaberpaar im Modehaus Bauer',
+        imageAlt: 'Karin und Frank Bauer im Modehaus Bauer',
         /** Keeps both faces in view when the photo is cropped */
         imagePosition: 'center 20%',
       },
