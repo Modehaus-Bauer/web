@@ -129,7 +129,9 @@ const place = location ?? `${site.name}, ${site.contact.street}`;
   :global(.events-past) .event:hover .event__media :global(img) { filter: none; opacity: 1; }
 
   @media (max-width: 860px) {
-    .event--feature { flex-direction: column; }
+    .event--feature { flex-direction: column; height: auto; }
+    /* In a column the 46% would be a share of the card height and squeeze the text */
+    .event--feature .event__media { flex: none; }
     .event--feature .event__media :global(img) { aspect-ratio: 3 / 2; min-height: 0; }
   }
 </style>

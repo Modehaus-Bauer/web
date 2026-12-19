@@ -62,14 +62,12 @@ const jsonLd = {
 
   <section class="section event-body" data-event-detail>
     <div class="container event-layout">
-      <div class="event-main">
-        <div class="event-image">
-          <Image src={image} alt={imageAlt ?? title} widths={[640, 960, 1400]} sizes="(max-width: 900px) 100vw, 760px" loading="eager" style={imagePosition ? `object-position: ${imagePosition}` : undefined} />
-        </div>
-        <article class="event-content">
-          <Content />
-        </article>
+      <div class="event-image">
+        <Image src={image} alt={imageAlt ?? title} widths={[640, 960, 1400]} sizes="(max-width: 900px) 100vw, 760px" loading="eager" style={imagePosition ? `object-position: ${imagePosition}` : undefined} />
       </div>
+      <article class="event-content">
+        <Content />
+      </article>
 
       <aside class="event-info" aria-labelledby="event-info-title">
         <h2 id="event-info-title" class="event-info__title">Wann &amp; wo</h2>
@@ -119,9 +117,13 @@ const jsonLd = {
   .event-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 340px;
-    gap: clamp(32px, 6vw, 80px);
+    grid-template-areas: 'image info' 'content info';
+    column-gap: clamp(32px, 6vw, 80px);
     align-items: start;
   }
+  .event-image { grid-area: image; }
+  .event-content { grid-area: content; }
+  .event-info { grid-area: info; }
   .event-image :global(img) { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--radius); }
 
   .event-content { margin-top: clamp(28px, 4vw, 44px); color: var(--ink-2); font-size: 16.5px; line-height: 1.75; max-width: 68ch; }
@@ -153,7 +155,9 @@ const jsonLd = {
   .event-info__contact { font-size: 14.5px; color: var(--ink-3); }
 
   @media (max-width: 900px) {
-    .event-layout { grid-template-columns: 1fr; }
-    .event-info { position: static; order: -1; }
+    /* Phones: photo, then "Wann & wo" with the calendar buttons, then the description */
+    .event-layout { grid-template-columns: 1fr; grid-template-areas: 'image' 'info' 'content'; row-gap: 24px; }
+    .event-info { position: static; }
+    .event-content { margin-top: 8px; }
   }
 </style>
