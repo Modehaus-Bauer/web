@@ -1,10 +1,15 @@
 /**
- * The story on /das-haus/. Each chapter is one step on the timeline.
+ * The story on /das-haus/, told as one continuous text.
+ * `lead` opens the text; `story` is read top to bottom: text sections and photos.
  * Facts: from the family, and confirmed by them (Bonfeld/tailor 1925, pedestrian zone 1967).
  */
 import ownersImage from '../assets/images/geschichte-familie.jpg';
 import teamImage from '../assets/images/team.jpg';
 import sketchImage from '../assets/images/hero-haus-skizze.png';
+
+type Block =
+  | { kind: 'text'; heading?: string; paragraphs: string[] }
+  | { kind: 'image'; image: ImageMetadata; alt: string; caption: string; position?: string };
 
 export const haus = {
   eyebrow: 'Das Haus',
@@ -14,62 +19,62 @@ export const haus = {
     'Seit über 100 Jahren gehört das Modehaus Bauer zu Bad Rappenau. Eine Familie, ein Ort und die Freude an guter Mode: Das ist unsere Geschichte.',
   sketch: sketchImage,
   sketchAlt: 'Gezeichnete Ansicht des Modehaus Bauer am Kirchplatz',
-  chapters: [
+  lead:
+    'Manche Geschäfte gehören so selbstverständlich zu einem Ort, dass man sich die Straße ohne sie kaum vorstellen kann. Für viele in Bad Rappenau ist das Modehaus Bauer so ein Ort. Seine Geschichte beginnt allerdings nicht am Kirchplatz, sondern ein paar Kilometer weiter, in einer Schneiderwerkstatt in Bonfeld.',
+  story: [
     {
-      marker: '1925',
-      title: 'Der Anfang',
-      text: [
-        'Im Jahr 1925 macht sich der Schneidermeister Ferdinand Bauer in Bonfeld selbstständig, heute ein Stadtteil von Bad Rappenau. Damit beginnt eine Geschichte, die bis heute in der Familie weitergeschrieben wird.',
-        'Von Anfang an steht dabei im Mittelpunkt, was uns bis heute wichtig ist: gutes Handwerk, ehrliche Beratung und Kundinnen und Kunden, die man beim Namen kennt.',
+      kind: 'text',
+      heading: 'Eine Werkstatt in Bonfeld',
+      paragraphs: [
+        '1925 macht sich Ferdinand Bauer dort als Schneidermeister selbstständig. Er fertigt Kleidung nach Maß, mit gutem Stoff, sauberer Arbeit und dem Anspruch, dass ein Stück lange getragen wird. Aus dieser kleinen Werkstatt ist alles Weitere gewachsen, und die Haltung dahinter hat sich bis heute kaum verändert.',
       ],
     },
     {
-      marker: '1967',
-      title: 'Mitten in Bad Rappenau',
-      text: [
-        'Aus der Schneiderei des Gründers wird über die Jahrzehnte ein Modehaus. Später zieht das Geschäft in die Kurstadt, und 1967 bezieht es seinen heutigen Platz, mitten in Bad Rappenau. Die Innenstadt ist in ihrem Kern regelrecht um das Modehaus Bauer herum gewachsen, und bis heute ist das Haus ein fester Mittelpunkt der Fußgängerzone.',
-        'Die Mode ändert sich, die Wünsche der Kundschaft auch, und das Haus geht mit der Zeit. Was bleibt, ist der Gedanke eines Familienbetriebs: kurze Wege, persönliche Verantwortung und der Anspruch, dass man sich bei uns wohlfühlt.',
+      kind: 'text',
+      heading: 'Mitten in der Stadt',
+      paragraphs: [
+        'Mit den Jahren wird aus der Schneiderei ein Geschäft für Mode, und das Geschäft zieht nach Bad Rappenau. 1967 bezieht es das Haus am Kirchplatz, in dem es bis heute zu finden ist. Die Innenstadt, wie man sie heute kennt, ist in ihrem Kern um das Modehaus herum entstanden. Heute liegt es mitten in der Fußgängerzone und ist für viele schlicht ein Teil des Stadtbilds.',
       ],
     },
     {
-      marker: 'Zweite Generation',
-      title: 'Frank Bauer übernimmt',
-      text: [
-        'Mit Frank Bauer übernimmt die nächste Generation der Familie die Verantwortung. Gemeinsam mit Karin Bauer führt er das Haus in die Gegenwart: mit einem Sortiment, das über den Standard hinausgeht, und einem Team, das sich Zeit für jede Kundin und jeden Kunden nimmt. Bis heute prägen die beiden das Modehaus mit ihrem Gespür für Mode und ihrer Nähe zu den Kundinnen und Kunden.',
+      kind: 'text',
+      heading: 'Frank und Karin Bauer',
+      paragraphs: [
+        'Später übernimmt Frank Bauer, der Sohn des Gründers, das Geschäft und führt es gemeinsam mit Karin Bauer. Unter den beiden ist daraus ein Modehaus für Damen und Herren auf mehr als 1.000 Quadratmetern geworden, mit Marken, die sie mit viel Gespür auswählen. Woran sie nichts geändert haben, ist die Art, wie hier beraten wird: mit Zeit, mit Ehrlichkeit und mit dem Wissen, dass ein Kleidungsstück zu dem Menschen passen muss, der es trägt.',
       ],
+    },
+    {
+      kind: 'image',
       image: ownersImage,
-      imageAlt: 'Karin und Frank Bauer im Modehaus Bauer',
-      imagePosition: 'center 20%',
+      alt: 'Karin und Frank Bauer',
+      caption: 'Karin und Frank Bauer',
+      position: 'center 20%',
     },
     {
-      marker: 'Heute',
-      title: 'Mehr als 1.000 m² Mode',
-      text: [
-        'Heute präsentieren wir auf über 1.000 m² ein sorgfältig ausgewähltes Sortiment für Damen und Herren, dazu kommt eine Franchise-Filiale nur wenige Meter vom Haupthaus entfernt.',
-        'Ein Team aus 15 bis 18 Mitarbeitern berät mit Erfahrung und Herz. Mit Events wie dem Mode-Frühstück, dem VIP-Abend oder der Langen Einkaufsnacht ist das Haus auch ein Ort der Begegnung.',
+      kind: 'text',
+      heading: 'Hundert Jahre',
+      paragraphs: [
+        'Dass es ein Geschäft über hundert Jahre gibt, liegt an den Menschen, die es tragen: an einem Team, das viele Kundinnen und Kunden seit Jahren kennt, und an Kundinnen und Kunden, die dem Haus oft über Generationen verbunden sind.',
       ],
     },
     {
-      marker: '100 Jahre',
-      title: 'Zuhause in Bad Rappenau',
-      text: [
-        'Hundert Jahre Modehaus Bauer: ein Jubiläum, auf das wir als Familie und als Team stolz sind. Allen Kundinnen und Kunden, die uns über so viele Jahre die Treue halten, sagen wir von Herzen Danke.',
-      ],
+      kind: 'image',
       image: teamImage,
-      imageAlt: 'Das Team des Modehaus Bauer zum 100-jährigen Jubiläum',
-      imagePosition: 'center 12%',
+      alt: 'Das Team des Modehaus Bauer zum 100-jährigen Jubiläum',
+      caption: 'Das Team des Modehaus Bauer',
+      position: 'center 12%',
     },
     {
-      marker: 'Ab 2027',
-      title: 'Die nächste Generation',
-      text: [
-        'Im Februar 2027 kommt mit Antonia Bauer die dritte Generation ins Haus. So geht die Geschichte weiter, mit frischen Ideen und mit dem, was das Modehaus Bauer seit 1925 ausmacht.',
+      kind: 'text',
+      heading: 'Die dritte Generation',
+      paragraphs: [
+        'Im Februar 2027 kommt Antonia Bauer ins Unternehmen, die Enkelin des Gründers. Mit ihr ist die dritte Generation im Haus. Der Anspruch bleibt derselbe, mit dem Ferdinand Bauer 1925 in Bonfeld angefangen hat: gute Kleidung und ehrliche Beratung.',
       ],
     },
-  ],
-  cta: {
+  ] satisfies Block[] as Block[],
+  closing: {
     title: 'Kommen Sie vorbei',
-    text: 'Die schönste Art, unser Haus kennenzulernen, ist ein Besuch am Kirchplatz. Wir freuen uns auf Sie.',
-    label: 'Besuch & Kontakt',
+    text: 'Am Kirchplatz 16, mitten in Bad Rappenau. Wir freuen uns auf Sie.',
+    label: 'Öffnungszeiten, Anfahrt und Kontakt',
   },
 };
