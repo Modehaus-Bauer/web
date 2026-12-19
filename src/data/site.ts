@@ -48,6 +48,16 @@ export const site = {
     { name: 'LinkedIn', handle: 'Modehaus Bauer GmbH', url: 'https://www.linkedin.com/company/modehaus-bauer-gmbh' },
   ],
 
+  /** Instagram section on the start page (see docs/instagram-setup.md) */
+  instagram: {
+    handle: '@modehaus_bauer',
+    profileUrl: 'https://www.instagram.com/modehaus_bauer/',
+    /** Behold JSON feed, e.g. 'https://feeds.behold.so/AbC123'. Empty: sample tiles are shown. Not a secret. */
+    feedUrl: '',
+    /** How many posts the grid shows (Behold's free plan delivers 6) */
+    count: 6,
+  },
+
   /* ── Startseite ─────────────────────────────────────────── */
 
   hero: {

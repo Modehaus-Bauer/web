@@ -9,4 +9,13 @@ export default defineConfig({
   trailingSlash: 'ignore',
   build: { format: 'directory' },
   devToolbar: { enabled: false },
+  // Instagram photos (via the Behold feed) are downloaded during the build and served from this site
+  image: {
+    remotePatterns: [
+      { protocol: 'https', hostname: 'behold.pictures' },
+      { protocol: 'https', hostname: '**.behold.pictures' },
+      { protocol: 'https', hostname: '**.cdninstagram.com' },
+      { protocol: 'https', hostname: '**.fbcdn.net' },
+    ],
+  },
 });

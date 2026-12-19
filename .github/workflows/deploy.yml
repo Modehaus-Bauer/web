@@ -1,0 +1,64 @@
+# Builds the site and publishes it on GitHub Pages.
+# One-time setup in the repository: Settings → Pages → Source: "GitHub Actions".
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # "Run workflow" button in the Actions tab
+  schedule:
+    # Daily rebuild so new Instagram posts (Behold feed) appear on the site.
+    # GitHub uses UTC: 04:00 UTC is 05:00 in Berlin in winter, 06:00 in summer.
+    - cron: '0 4 * * *'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Read the Pages address
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - run: npm ci
+
+      - name: Build
+        run: npm run build
+        env:
+          # Filled in from the Pages settings:
+          # - without a custom domain: https://<user>.github.io and /<repository>/
+          # - with a custom domain (e.g. www.bauer-badrappenau.de, set under Settings → Pages):
+          #   https://www.bauer-badrappenau.de and /
+          # To pin them by hand, replace the two lines with fixed values.
+          SITE_URL: ${{ steps.pages.outputs.origin }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,128 @@
+---
+/**
+ * Latest Instagram posts. Photos are downloaded and resized during the build, so the page
+ * only loads images from this site. Without a feed it shows sample tiles (see src/lib/instagram.ts).
+ */
+import { Image, getImage } from 'astro:assets';
+import Icon from './Icon.astro';
+import { getInstagramPosts, sampleTiles } from '../lib/instagram';
+import { site } from '../data/site';
+
+const ig = site.instagram;
+
+const posts = await getInstagramPosts();
+
+/** Download one Instagram photo into the build; undefined if that fails */
+async function instagramImage(src: string) {
+  try {
+    return await getImage({ src, inferSize: true, width: 640, height: 640, fit: 'cover', format: 'webp' });
+  } catch (err) {
+    console.warn(`[instagram] Skipping one photo: ${(err as Error).message}`);
+    return undefined;
+  }
+}
+
+const live = (
+  await Promise.all(posts.map(async (p) => ({ ...p, img: await instagramImage(p.imageUrl) })))
+).filter((p) => p.img);
+const showSamples = live.length === 0;
+const shortCaption = (text: string) => (text.length > 120 ? `${text.slice(0, 117).trimEnd()} …` : text);
+---
+
+<section id="instagram" class="section instagram" aria-labelledby="instagram-title">
+  <div class="container">
+    <div class="instagram__head" data-reveal>
+      <div>
+        <p class="eyebrow">Instagram</p>
+        <h2 id="instagram-title" class="h2">Folgen Sie uns auf Instagram</h2>
+      </div>
+      <a class="instagram__handle" href={ig.profileUrl} target="_blank" rel="noopener">
+        <Icon name="instagram" size={20} /> {ig.handle}
+      </a>
+    </div>
+
+    <ul class="instagram__grid">
+      {showSamples
+        ? sampleTiles.slice(0, ig.count).map((img, i) => (
+            <li data-reveal style={`--reveal-delay: ${i * 60}ms`}>
+              <a class="instagram__tile" href={ig.profileUrl} target="_blank" rel="noopener" aria-label={`${ig.handle} auf Instagram`}>
+                <Image src={img} alt="" widths={[320, 480, 640]} sizes="(max-width: 700px) 50vw, 33vw" />
+                <span class="instagram__overlay" aria-hidden="true"><Icon name="instagram" size={26} /></span>
+              </a>
+            </li>
+          ))
+        : live.map((p, i) => (
+            <li data-reveal style={`--reveal-delay: ${i * 60}ms`}>
+              <a class="instagram__tile" href={p.permalink} target="_blank" rel="noopener" aria-label={p.caption ? `Instagram-Beitrag: ${shortCaption(p.caption)}` : 'Beitrag auf Instagram ansehen'}>
+                <img src={p.img!.src} width="640" height="640" alt="" loading="lazy" decoding="async" />
+                <span class="instagram__overlay" aria-hidden="true"><Icon name="instagram" size={26} /></span>
+              </a>
+            </li>
+          ))}
+    </ul>
+
+    <div class="instagram__more">
+      <a class="btn btn--ghost" href={ig.profileUrl} target="_blank" rel="noopener">
+        Mehr auf Instagram <Icon name="arrow" />
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .instagram__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 32px;
+    margin-bottom: clamp(28px, 4vw, 44px);
+  }
+  .instagram__handle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .instagram__handle:hover { color: var(--accent-text); }
+
+  .instagram__grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(8px, 1.4vw, 16px);
+  }
+  .instagram__tile { position: relative; display: block; aspect-ratio: 1; overflow: hidden; background: var(--bg-alt); }
+  .instagram__tile :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s var(--ease);
+  }
+  .instagram__overlay {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    background: rgba(33, 29, 24, 0.35);
+    opacity: 0;
+    transition: opacity 0.3s var(--ease);
+  }
+  .instagram__tile:hover :global(img), .instagram__tile:focus-visible :global(img) { transform: scale(1.04); }
+  .instagram__tile:hover .instagram__overlay, .instagram__tile:focus-visible .instagram__overlay { opacity: 1; }
+  .instagram__tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .instagram__more { display: flex; justify-content: center; margin-top: clamp(28px, 4vw, 40px); }
+
+  @media (max-width: 700px) {
+    .instagram__grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .instagram__tile :global(img) { transition: none; }
+  }
+</style>
