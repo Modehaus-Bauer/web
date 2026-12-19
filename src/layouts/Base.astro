@@ -4,18 +4,21 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
 import { url } from '../lib/url';
-import heroImage from '../assets/images/hero-haus-skizze.png';
 import { getImage, Font } from 'astro:assets';
 
 interface Props {
   title?: string;
   description?: string;
+  /** Picture for link previews (WhatsApp, Facebook, ...). Default: the house with the logo (public/share.jpg). */
+  shareImage?: ImageMetadata;
 }
 
-const { title, description = site.description } = Astro.props;
+const { title, description = site.description, shareImage } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.slogan}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = await getImage({ src: heroImage, width: 1200, format: 'jpg' });
+const share = shareImage
+  ? new URL((await getImage({ src: shareImage, width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src, Astro.site)
+  : new URL(url('share.jpg'), Astro.site);
 ---
 
 <!doctype html>
@@ -36,7 +39,11 @@ const ogImage = await getImage({ src: heroImage, width: 1200, format: 'jpg' });
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={new URL(ogImage.src, Astro.site)} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={share} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
 
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
@@ -72,6 +79,15 @@ const ogImage = await getImage({ src: heroImage, width: 1200, format: 'jpg' });
       } else {
         items.forEach((el) => el.classList.add('is-visible'));
       }
+
+      // Pictures further down fade in once loaded instead of popping in.
+      document.querySelectorAll('main img[loading="lazy"]').forEach((img) => {
+        if (img.complete && img.naturalWidth) return;
+        img.setAttribute('data-fade', '');
+        const done = () => img.classList.add('is-loaded');
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', done, { once: true });
+      });
     </script>
   </body>
 </html>

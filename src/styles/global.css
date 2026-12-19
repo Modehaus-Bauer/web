@@ -23,7 +23,13 @@
   --section-y: clamp(64px, 9vw, 128px);
   --header-h: 72px;
 
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Motion: one calm set for the whole site. Nothing bounces. */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);     /* soft ease-out */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-1: 0.22s;  /* colours, small hovers */
+  --dur-2: 0.42s;  /* menus, underlines, panels */
+  --dur-3: 0.8s;   /* sections and pictures appearing */
+  --dur-4: 1.2s;   /* slow picture zooms */
 }
 
 /* ── Base ──────────────────────────────────────────────────── */
@@ -47,6 +53,7 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
+  padding-top: var(--header-h); /* room for the fixed header */
 }
 
 img, svg, iframe { display: block; max-width: 100%; }
@@ -62,6 +69,13 @@ h1, h2, h3, h4 {
 }
 
 p { margin: 0; text-wrap: pretty; }
+
+/* German: break long words cleanly in running text (not in headings, buttons or the menu) */
+p, li, dd, td, figcaption, blockquote {
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  hyphenate-limit-chars: 10 4 4;
+}
 
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 
@@ -150,9 +164,9 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em
   text-decoration: none;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: background-color 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease), transform 0.25s var(--ease);
+  transition: background-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease), transform var(--dur-1) var(--ease);
 }
-.btn svg { width: 16px; height: 16px; transition: transform 0.25s var(--ease); }
+.btn svg { width: 16px; height: 16px; transition: transform var(--dur-1) var(--ease); }
 .btn:hover svg { transform: translateX(3px); }
 .btn--primary { background: var(--ink); color: #fff; }
 .btn--primary:hover { background: #000; }
@@ -170,26 +184,32 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em
   border-bottom: 1px solid var(--accent);
   padding-bottom: 2px;
 }
-.link-arrow svg { width: 15px; height: 15px; transition: transform 0.25s var(--ease); }
+.link-arrow svg { width: 15px; height: 15px; transition: transform var(--dur-1) var(--ease); }
 .link-arrow:hover svg { transform: translateX(3px); }
 
 /* ── Scroll reveal (only when JS is on and motion is OK) ───── */
 @media (prefers-reduced-motion: no-preference) {
   .js [data-reveal] {
     opacity: 0;
-    transform: translateY(24px);
-    transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+    transform: translateY(16px);
+    transition: opacity var(--dur-3) var(--ease), transform var(--dur-3) var(--ease);
     transition-delay: var(--reveal-delay, 0ms);
   }
   .js [data-reveal].is-visible { opacity: 1; transform: none; }
   .js [data-reveal].no-anim { transition: none; }
 }
 
+/* ── Pictures fade in softly once loaded, on a quiet beige ground instead of popping in ── */
+@media (prefers-reduced-motion: no-preference) {
+  .js img[data-fade] { opacity: 0; transition: opacity var(--dur-3) var(--ease); }
+  .js img[data-fade].is-loaded { opacity: 1; }
+}
+
 /* ── Page changes: a short cross-fade instead of a hard cut (no JavaScript;
       browsers without support simply navigate as usual) ──────────── */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.18s; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.24s; animation-timing-function: var(--ease); }
 }
 .site-header { view-transition-name: site-header; }
 

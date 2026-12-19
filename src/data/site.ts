@@ -75,10 +75,13 @@ export const site = {
     mapsEmbed: 'https://www.google.com/maps?q=Kirchplatz+16,+74906+Bad+Rappenau&output=embed',
   },
 
-  /** Shown in the contact section and the footer */
+  /**
+   * Shown in the contact section and the footer. `weekdays` (1 = Monday … 6 = Saturday) with
+   * `open`/`close` drive the "Jetzt geöffnet" note; keep them in step with the text.
+   */
   openingHours: [
-    { days: 'Montag – Freitag', hours: '10:00 – 18:00 Uhr' },
-    { days: 'Samstag', hours: '10:00 – 14:00 Uhr' },
+    { days: 'Montag – Freitag', hours: '10:00 – 18:00 Uhr', weekdays: [1, 2, 3, 4, 5], open: '10:00', close: '18:00' },
+    { days: 'Samstag', hours: '10:00 – 14:00 Uhr', weekdays: [6], open: '10:00', close: '14:00' },
   ],
 
   social: [

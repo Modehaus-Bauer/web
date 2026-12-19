@@ -41,13 +41,13 @@ const isActive = (h: string) => {
     </button>
   </div>
 
-  <div class="mobile-menu" id="mobile-menu" data-mobile-menu hidden>
+  <div class="mobile-menu" id="mobile-menu" data-mobile-menu inert>
     <nav class="container" aria-label="Mobile Navigation">
       <ul>
-        {navigation.map((item) => (
-          <li><a href={href(item.href)} data-menu-link>{item.label}</a></li>
+        {navigation.map((item, i) => (
+          <li style={`--i: ${i}`}><a href={href(item.href)} aria-current={isActive(item.href) ? 'page' : undefined} data-menu-link>{item.label}</a></li>
         ))}
-        <li><a href={href(contactLink.href)} data-menu-link>{contactLink.label}</a></li>
+        <li style={`--i: ${navigation.length}`}><a href={href(contactLink.href)} data-menu-link>{contactLink.label}</a></li>
       </ul>
     </nav>
   </div>
@@ -62,13 +62,18 @@ const isActive = (h: string) => {
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
 
+  // While the menu is open, the page behind it can't be focused or scrolled.
+  const behind = document.querySelectorAll<HTMLElement>('main, footer');
   const setOpen = (open: boolean) => {
     if (!toggle || !menu) return;
+    if (open === (toggle.getAttribute('aria-expanded') === 'true')) return;
     toggle.setAttribute('aria-expanded', String(open));
     toggle.querySelector('.sr-only')!.textContent = open ? 'Menü schließen' : 'Menü öffnen';
-    menu.hidden = !open;
+    menu.inert = !open;
+    behind.forEach((el) => (el.inert = open));
     header?.classList.toggle('is-open', open);
-    document.body.style.overflow = open ? 'hidden' : '';
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+    if (open) menu.querySelector<HTMLElement>('a')?.focus({ preventScroll: true });
   };
   toggle?.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
   menu?.querySelectorAll('[data-menu-link]').forEach((a) => a.addEventListener('click', () => setOpen(false)));
@@ -78,28 +83,35 @@ const isActive = (h: string) => {
 
 <style>
   .site-header {
-    position: sticky;
     top: 0;
     z-index: 100;
     background: rgba(245, 244, 240, 0.86);
     backdrop-filter: saturate(1.4) blur(10px);
     -webkit-backdrop-filter: saturate(1.4) blur(10px);
     border-bottom: 1px solid transparent;
-    transition: border-color 0.3s var(--ease), background-color 0.3s var(--ease);
+    transition: border-color var(--dur-2) var(--ease), background-color var(--dur-2) var(--ease);
+    /* Fixed, so getting slimmer on scroll doesn't move the page (body has padding for it) */
+    position: fixed;
+    left: 0;
+    right: 0;
+    --header-now: var(--header-h);
   }
+  .site-header.is-scrolled { --header-now: 60px; }
   .site-header.is-scrolled,
   .site-header.is-open { border-bottom-color: var(--line); background: rgba(245, 244, 240, 0.96); }
   /* backdrop-filter would trap the fixed menu inside the header, so drop it while open */
   .site-header.is-open { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg); }
 
   .site-header__inner {
-    height: var(--header-h);
+    height: var(--header-now);
+    transition: height var(--dur-2) var(--ease);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 24px;
   }
-  .site-header__logo { text-decoration: none; }
+  .site-header__logo { text-decoration: none; transform-origin: left center; transition: transform var(--dur-2) var(--ease); }
+  .is-scrolled .site-header__logo { transform: scale(0.88); }
 
   .site-nav { display: flex; align-items: center; gap: 36px; }
   .site-nav ul { display: flex; gap: 30px; list-style: none; margin: 0; padding: 0; }
@@ -118,7 +130,7 @@ const isActive = (h: string) => {
     background: var(--accent);
     transform: scaleX(0);
     transform-origin: left;
-    transition: transform 0.35s var(--ease);
+    transition: transform var(--dur-2) var(--ease);
   }
   .site-nav ul a:hover::after,
   .site-nav ul a[aria-current='page']::after { transform: scaleX(1); }
@@ -133,18 +145,42 @@ const isActive = (h: string) => {
     color: var(--ink);
     cursor: pointer;
   }
-  .menu-toggle__close { display: none; }
-  .is-open .menu-toggle__open { display: none; }
-  .is-open .menu-toggle__close { display: block; }
+  /* The two icons cross-fade with a small turn */
+  .menu-toggle { position: relative; width: 40px; height: 40px; }
+  .menu-toggle__open, .menu-toggle__close {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    transition: opacity var(--dur-1) var(--ease), transform var(--dur-2) var(--ease);
+  }
+  .menu-toggle__close { opacity: 0; transform: rotate(-45deg); }
+  .is-open .menu-toggle__open { opacity: 0; transform: rotate(45deg); }
+  .is-open .menu-toggle__close { opacity: 1; transform: none; }
 
   .mobile-menu {
     position: fixed;
-    inset: var(--header-h) 0 0 0;
+    inset: var(--header-now) 0 0 0;
     background: var(--bg);
     overflow-y: auto;
     padding-block: 12px 48px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--dur-2) var(--ease), visibility 0s linear var(--dur-2);
   }
+  .is-open .mobile-menu { opacity: 1; visibility: visible; transition-delay: 0s; }
   .mobile-menu ul { list-style: none; margin: 0; padding: 0; }
+  .mobile-menu li {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity var(--dur-2) var(--ease), transform var(--dur-2) var(--ease);
+  }
+  .is-open .mobile-menu li {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(60ms + var(--i, 0) * 35ms);
+  }
+  .mobile-menu a[aria-current='page'] { color: var(--accent-text); }
   .mobile-menu a {
     display: block;
     font-family: var(--font-serif);

@@ -51,7 +51,7 @@ const place = location ?? `${site.name}, ${site.contact.street}`;
     border-radius: var(--radius);
     overflow: hidden;
     height: 100%;
-    transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
+    transition: transform var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease);
   }
   .event:hover { transform: translateY(-4px); box-shadow: 0 22px 48px -28px rgba(33, 29, 24, 0.4); }
 
@@ -60,7 +60,7 @@ const place = location ?? `${site.name}, ${site.contact.street}`;
     width: 100%;
     aspect-ratio: 3 / 2;
     object-fit: cover;
-    transition: transform 1.2s var(--ease);
+    transition: transform var(--dur-4) var(--ease);
   }
   .event:hover .event__media :global(img) { transform: scale(1.04); }
 

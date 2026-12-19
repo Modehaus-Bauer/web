@@ -80,7 +80,7 @@ const byName = new Map(items.map((i) => [i.name, i]));
     white-space: nowrap;
     color: var(--ink);
     padding-inline: clamp(20px, 2.4vw, 36px);
-    transition: color 0.3s var(--ease);
+    transition: color var(--dur-1) var(--ease);
   }
   .marquee__item::after {
     content: '';

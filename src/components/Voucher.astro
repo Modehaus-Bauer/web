@@ -83,10 +83,10 @@ const v = site.voucher;
   .voucher__inner { max-width: 900px; }
   .voucher .section-head { margin-bottom: 32px; }
   .voucher__toggle-wrap { display: flex; justify-content: center; }
-  .voucher__chevron { display: inline-flex; transition: transform 0.4s var(--ease); }
+  .voucher__chevron { display: inline-flex; transition: transform var(--dur-2) var(--ease); }
   .voucher__toggle[aria-expanded='true'] .voucher__chevron { transform: rotate(45deg); }
 
-  .voucher__panel { overflow: hidden; transition: height 0.5s var(--ease); }
+  .voucher__panel { overflow: hidden; transition: height var(--dur-2) var(--ease); }
   .voucher__panel[hidden] { display: none; }
   .voucher__panel-inner { padding-top: 32px; }
 
