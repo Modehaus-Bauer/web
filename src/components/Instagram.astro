@@ -6,7 +6,11 @@
 import { Image, getImage } from 'astro:assets';
 import Icon from './Icon.astro';
 import { getInstagramPosts, sampleTiles } from '../lib/instagram';
-import { site } from '../data/site';
+import { langOf, siteFor, t, href } from '../i18n';
+
+const lang = langOf(Astro);
+const site = siteFor(lang);
+const ui = t(lang);
 
 const ig = site.instagram;
 
@@ -35,7 +39,7 @@ const shortCaption = (text: string) => (text.length > 120 ? `${text.slice(0, 117
     <div class="instagram__head" data-reveal>
       <div>
         <p class="eyebrow">Instagram</p>
-        <h2 id="instagram-title" class="h2">Folgen Sie uns auf Instagram</h2>
+        <h2 id="instagram-title" class="h2">{ui.igTitle}</h2>
       </div>
       <a class="instagram__handle" href={ig.profileUrl} target="_blank" rel="noopener">
         <Icon name="instagram" size={20} /> {ig.handle}
@@ -46,7 +50,7 @@ const shortCaption = (text: string) => (text.length > 120 ? `${text.slice(0, 117
       {showSamples
         ? sampleTiles.slice(0, ig.count).map((img, i) => (
             <li data-reveal style={`--reveal-delay: ${i * 60}ms`}>
-              <a class="instagram__tile" href={ig.profileUrl} target="_blank" rel="noopener" aria-label={`${ig.handle} auf Instagram`}>
+              <a class="instagram__tile" href={ig.profileUrl} target="_blank" rel="noopener" aria-label={`${ig.handle} ${ui.on('Instagram')}`}>
                 <Image src={img} alt="" widths={[320, 480, 640]} sizes="(max-width: 700px) 50vw, 33vw" />
                 <span class="instagram__overlay" aria-hidden="true"><Icon name="instagram" size={26} /></span>
               </a>
@@ -54,7 +58,7 @@ const shortCaption = (text: string) => (text.length > 120 ? `${text.slice(0, 117
           ))
         : live.map((p, i) => (
             <li data-reveal style={`--reveal-delay: ${i * 60}ms`}>
-              <a class="instagram__tile" href={p.permalink} target="_blank" rel="noopener" aria-label={p.caption ? `Instagram-Beitrag: ${shortCaption(p.caption)}` : 'Beitrag auf Instagram ansehen'}>
+              <a class="instagram__tile" href={p.permalink} target="_blank" rel="noopener" aria-label={p.caption ? `${ui.igPost}: ${shortCaption(p.caption)}` : ui.igView}>
                 <img src={p.img!.src} width={p.img!.attributes.width} height={p.img!.attributes.height} alt="" loading="lazy" decoding="async" />
                 <span class="instagram__overlay" aria-hidden="true"><Icon name="instagram" size={26} /></span>
               </a>
@@ -64,7 +68,7 @@ const shortCaption = (text: string) => (text.length > 120 ? `${text.slice(0, 117
 
     <div class="instagram__more">
       <a class="btn btn--ghost" href={ig.profileUrl} target="_blank" rel="noopener">
-        Mehr auf Instagram <Icon name="arrow" />
+        {ui.igMore} <Icon name="arrow" />
       </a>
     </div>
   </div>

@@ -6,13 +6,16 @@
  * Without JavaScript the form falls back to a plain mailto form.
  */
 import Icon from './Icon.astro';
-import { site } from '../data/site';
+import { langOf, siteFor, t } from '../i18n';
 
+const lang = langOf(Astro);
+const site = siteFor(lang);
+const ui = t(lang).voucher;
 const v = site.voucher;
 const { contact } = site;
 ---
 
-<div class="vform" data-vform>
+<div class="vform" data-vform data-text={JSON.stringify(ui.script)}>
   <form
     class="vform__form"
     action={`mailto:${contact.email}`}
@@ -23,7 +26,7 @@ const { contact } = site;
     data-to={contact.email}
   >
     <fieldset class="vform__group">
-      <legend>Betrag</legend>
+      <legend>{ui.amount}</legend>
       <div class="chips chips--amounts">
         {v.amounts.map((a) => (
           <label class="chip">
@@ -33,51 +36,51 @@ const { contact } = site;
         ))}
       </div>
       <label class="field field--amount">
-        <span>Eigener Betrag (€)</span>
+        <span>{ui.ownAmount}</span>
         <input type="number" name="Eigener Betrag" min="1" step="1" inputmode="numeric" data-custom-amount />
       </label>
     </fieldset>
 
     <fieldset class="vform__group">
-      <legend>Versand</legend>
+      <legend>{ui.delivery}</legend>
       <div class="chips">
-        <label class="chip"><input type="radio" name="Versand" value="Per Post" checked /><span>Per Post</span></label>
-        <label class="chip"><input type="radio" name="Versand" value="Abholung im Store" /><span>Abholung im Store</span></label>
+        <label class="chip"><input type="radio" name="Versand" value="Per Post" checked /><span>{ui.byPost}</span></label>
+        <label class="chip"><input type="radio" name="Versand" value="Abholung im Store" /><span>{ui.pickup}</span></label>
       </div>
       <div class="fields" data-address>
         <label class="field field--wide">
-          <span>Straße und Hausnummer *</span>
+          <span>{ui.street}</span>
           <input type="text" name="Straße" autocomplete="street-address" required />
         </label>
         <label class="field">
-          <span>PLZ *</span>
+          <span>{ui.zip}</span>
           <input type="text" name="PLZ" autocomplete="postal-code" inputmode="numeric" required />
         </label>
         <label class="field">
-          <span>Ort *</span>
+          <span>{ui.city}</span>
           <input type="text" name="Ort" autocomplete="address-level2" required />
         </label>
       </div>
     </fieldset>
 
     <fieldset class="vform__group">
-      <legend>Ihre Angaben</legend>
+      <legend>{ui.details}</legend>
       <div class="fields">
         <label class="field">
-          <span>Name *</span>
+          <span>{ui.name}</span>
           <input type="text" name="Name" autocomplete="name" required />
         </label>
         <label class="field">
-          <span>E-Mail *</span>
+          <span>{ui.email}</span>
           <input type="email" name="E-Mail" autocomplete="email" required aria-describedby="vform-email-error" data-email />
           <small class="field__error" id="vform-email-error" data-email-error></small>
         </label>
         <label class="field">
-          <span>Telefon (optional)</span>
+          <span>{ui.phone}</span>
           <input type="tel" name="Telefon" autocomplete="tel" />
         </label>
         <label class="field field--wide">
-          <span>Persönliche Nachricht (optional)</span>
+          <span>{ui.message}</span>
           <textarea name="Nachricht" rows="3"></textarea>
         </label>
       </div>
@@ -85,7 +88,7 @@ const { contact } = site;
 
     <div class="vform__submit">
       <button type="submit" class="btn vform__button" data-submit>
-        <span data-submit-label>Gutschein bestellen – {v.defaultAmount} €</span> <Icon name="arrow" />
+        <span data-submit-label>{ui.submit} – {v.defaultAmount} €</span> <Icon name="arrow" />
       </button>
       <p class="vform__error" role="alert" data-form-error></p>
       <p class="vform__note">{v.paymentNote}</p>
@@ -95,19 +98,19 @@ const { contact } = site;
   <div class="vform__thanks" data-thanks hidden tabindex="-1">
     <p class="vform__thanks-title">{v.thanksTitle}</p>
     <p>
-      Ihr E-Mail-Programm hat sich mit Ihrer Bestellung geöffnet. Bitte senden Sie die E-Mail ab.
-      Falls sich nichts geöffnet hat, schreiben Sie uns an <a href={`mailto:${contact.email}`}>{contact.email}</a>
-      oder rufen Sie uns an: <a href={`tel:${contact.phoneLink}`}>{contact.phone}</a>.
+      {ui.thanks} <a href={`mailto:${contact.email}`}>{contact.email}</a>{' '}{ui.thanksCall}{' '}<a href={`tel:${contact.phoneLink}`}>{contact.phone}</a>.
     </p>
-    <button type="button" class="vform__again" data-again>Formular erneut anzeigen</button>
+    <button type="button" class="vform__again" data-again>{ui.again}</button>
   </div>
 </div>
 
 <script>
-  const EMAIL_MSG = 'Bitte geben Sie eine gültige E-Mail-Adresse mit @-Zeichen ein.';
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   document.querySelectorAll<HTMLElement>('[data-vform]').forEach((root) => {
+    // Wording in the page's language (from src/i18n/ui.ts)
+    const T = JSON.parse(root.dataset.text ?? '{}') as Record<string, string>;
+    const EMAIL_MSG = T.emailError;
     const form = root.querySelector<HTMLFormElement>('[data-vform-form]')!;
     const thanks = root.querySelector<HTMLElement>('[data-thanks]')!;
     const address = form.querySelector<HTMLElement>('[data-address]')!;
@@ -138,7 +141,7 @@ const { contact } = site;
 
     const update = () => {
       address.hidden = !byPost();
-      label.textContent = amount() > 0 ? `Gutschein bestellen – ${amount()} €` : 'Gutschein bestellen';
+      label.textContent = amount() > 0 ? `${T.submit} – ${amount()} €` : T.submit;
       const typed = email.value.trim();
       emailError.textContent = typed && !typed.includes('@') ? EMAIL_MSG : '';
       email.setAttribute('aria-invalid', emailError.textContent ? 'true' : 'false');
@@ -160,28 +163,28 @@ const { contact } = site;
       e.preventDefault();
       const bad = firstInvalid();
       if (bad) {
-        formError.textContent = bad === email && email.value.trim() ? EMAIL_MSG : 'Bitte füllen Sie alle Pflichtfelder aus.';
+        formError.textContent = bad === email && email.value.trim() ? EMAIL_MSG : T.required;
         bad.focus();
         return;
       }
       const lines = [
-        'Guten Tag,',
+        T.hello,
         '',
-        'hiermit bestelle ich einen Gutschein:',
+        T.intro,
         '',
-        `Betrag: ${amount()} €`,
-        `Versand: ${byPost() ? 'Per Post' : 'Abholung im Store'}`,
-        ...(byPost() ? [`Adresse: ${value('Straße')}, ${value('PLZ')} ${value('Ort')}`] : []),
+        `${T.amount}: ${amount()} €`,
+        `${T.delivery}: ${byPost() ? T.byPost : T.pickup}`,
+        ...(byPost() ? [`${T.address}: ${value('Straße')}, ${value('PLZ')} ${value('Ort')}`] : []),
         '',
-        `Name: ${value('Name')}`,
-        `E-Mail: ${value('E-Mail')}`,
-        ...(value('Telefon') ? [`Telefon: ${value('Telefon')}`] : []),
-        ...(value('Nachricht') ? ['', 'Persönliche Nachricht:', value('Nachricht')] : []),
+        `${T.name}: ${value('Name')}`,
+        `${T.email}: ${value('E-Mail')}`,
+        ...(value('Telefon') ? [`${T.phone}: ${value('Telefon')}`] : []),
+        ...(value('Nachricht') ? ['', T.message, value('Nachricht')] : []),
         '',
-        'Viele Grüße',
+        T.bye,
         value('Name'),
       ];
-      const subject = `Gutschein-Bestellung: ${amount()} €`;
+      const subject = `${T.subject}: ${amount()} €`;
       const href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
       root.dataset.lastMailto = href;
       // (window as any).__voucherDryRun lets a test check the e-mail without opening a mail program

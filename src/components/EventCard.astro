@@ -2,9 +2,12 @@
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import AddToCalendar from './AddToCalendar.astro';
-import { url } from '../lib/url';
-import { site } from '../data/site';
+import { langOf, siteFor, t, href } from '../i18n';
 import { dateBadge, formatEventDate, lastDay, type EventEntry } from '../lib/events';
+
+const lang = langOf(Astro);
+const site = siteFor(lang);
+const ui = t(lang);
 
 interface Props {
   event: EventEntry;
@@ -14,7 +17,7 @@ interface Props {
 
 const { event, variant = 'card' } = Astro.props;
 const { title, time, summary, image, imageAlt, imagePosition, location } = event.data;
-const badge = dateBadge(event);
+const badge = dateBadge(event, lang);
 const place = location ?? `${site.name}, ${site.contact.street}`;
 ---
 
@@ -27,15 +30,15 @@ const place = location ?? `${site.name}, ${site.contact.street}`;
     </time>
   </div>
   <div class="event__body">
-    <h3 class="event__title"><a class="event__link" href={url(`events/${event.id}/`)}>{title}</a></h3>
+    <h3 class="event__title"><a class="event__link" href={href(`events/${event.id}/`, lang)}>{title}</a></h3>
     <p class="event__summary">{summary}</p>
     <ul class="event__meta">
-      <li><Icon name="calendar" size={16} strokeWidth={1.8} /> {formatEventDate(event)}</li>
+      <li><Icon name="calendar" size={16} strokeWidth={1.8} /> {formatEventDate(event, lang)}</li>
       {time && <li><Icon name="clock" size={16} strokeWidth={1.8} /> {time}</li>}
       {variant === 'feature' && <li><Icon name="pin" size={16} strokeWidth={1.8} /> {place}</li>}
     </ul>
     <div class="event__actions">
-      <span class="event__more" aria-hidden="true">Details <Icon name="arrow" size={16} /></span>
+      <span class="event__more" aria-hidden="true">{ui.details} <Icon name="arrow" size={16} /></span>
       {variant === 'feature' && <AddToCalendar event={event} variant="compact" />}
     </div>
   </div>

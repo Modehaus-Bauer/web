@@ -1,8 +1,11 @@
 ---
-import { site } from '../data/site';
+import { langOf, siteFor, t, href } from '../i18n';
 import { brandLogoImage } from '../lib/brands';
-import { url } from '../lib/url';
 import Icon from './Icon.astro';
+
+const lang = langOf(Astro);
+const site = siteFor(lang);
+const ui = t(lang);
 
 const { brands } = site;
 // Split the list into two rows that run in opposite directions
@@ -50,7 +53,7 @@ const byName = new Map(items.map((i) => [i.name, i]));
   </div>
 
   <div class="container brands__more">
-    <a href={url('marken/')} class="link-arrow">{brands.allLink} <Icon name="arrow" /></a>
+    <a href={href('marken/', lang)} class="link-arrow">{brands.allLink} <Icon name="arrow" /></a>
   </div>
 </section>
 

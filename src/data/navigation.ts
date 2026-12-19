@@ -1,11 +1,14 @@
-/** Main menu. `href` is relative to the site root; "#..." jumps to a section on the start page. */
+/**
+ * Main menu. `href` is relative to the site root; "#..." jumps to a section on the start page.
+ * The words shown come from `nav` in src/i18n/ui.ts (German and English), by `key`.
+ */
 export const navigation = [
-  { label: 'Das Haus', href: 'das-haus/' },
-  { label: 'Marken', href: 'marken/' },
-  { label: 'Service', href: '#service' },
-  { label: 'Events', href: 'events/' },
-  { label: 'Gutschein', href: 'gutschein/' },
-  { label: 'Karriere', href: 'karriere/' },
-];
+  { key: 'haus', href: 'das-haus/' },
+  { key: 'marken', href: 'marken/' },
+  { key: 'service', href: '#service' },
+  { key: 'events', href: 'events/' },
+  { key: 'gutschein', href: 'gutschein/' },
+  { key: 'karriere', href: 'karriere/' },
+] as const;
 
-export const contactLink = { label: 'Besuch & Kontakt', href: '#besuch' };
+export const contactLink = { key: 'contact', href: '#besuch' } as const;

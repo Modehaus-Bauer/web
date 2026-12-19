@@ -1,103 +1,12 @@
 ---
-import { render } from 'astro:content';
-import Base from '../../layouts/Base.astro';
-import Icon from '../../components/Icon.astro';
-import { site } from '../../data/site';
+/** One page per file in src/content/jobs/, e.g. store-manager.md → /karriere/store-manager/ */
+import JobPage from '../../views/JobPage.astro';
 import { getJobs } from '../../lib/jobs';
-import { url } from '../../lib/url';
 
-/** One page per file in src/content/jobs/, e.g. store-manager.md becomes /karriere/store-manager/ */
 export async function getStaticPaths() {
-  const jobs = await getJobs();
+  const jobs = await getJobs('de');
   return jobs.map((job) => ({ params: { job: job.id }, props: { job } }));
 }
-
-const { job } = Astro.props;
-const { Content } = await render(job);
-const j = site.jobs;
-const mailto = `mailto:${job.data.applyEmail}?subject=${encodeURIComponent('Bewerbung ' + job.data.title)}`;
 ---
 
-<Base title={`${job.data.title} | Karriere`} description={job.data.summary}>
-  <section class="page-hero">
-    <div class="container">
-      <a class="back" href={url('karriere/')}><span class="back__icon"><Icon name="arrow" size={18} /></span> {j.backLabel}</a>
-      <p class="eyebrow">{job.data.meta}</p>
-      <h1 class="h1 job-title">{job.data.title}</h1>
-      <p class="page-hero__text">{job.data.summary}</p>
-      <a class="btn btn--accent job-cta" href={mailto}>Jetzt bewerben <Icon name="arrow" /></a>
-    </div>
-  </section>
-
-  <section class="section job-body">
-    <div class="container job-layout">
-      <article class="job-content">
-        <Content />
-      </article>
-
-      <aside class="apply" aria-labelledby="apply-title">
-        <h2 id="apply-title" class="apply__title">{j.applyTitle}</h2>
-        <p class="apply__text">{j.applyText}</p>
-        <a class="btn btn--accent" href={mailto}>Jetzt bewerben <Icon name="arrow" /></a>
-        <p class="apply__contact">{j.contact}<br /><a href={`mailto:${job.data.applyEmail}`}>{job.data.applyEmail}</a></p>
-      </aside>
-    </div>
-  </section>
-</Base>
-
-<style>
-  .back {
-    display: flex;
-    width: fit-content;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: clamp(28px, 4vw, 48px);
-    color: var(--ink-2);
-    font-size: 15px;
-    font-weight: 600;
-    text-decoration: none;
-  }
-  .back:hover { color: var(--ink); }
-  .back__icon { display: inline-flex; transform: rotate(180deg); }
-
-  /* Job titles are long, so a little smaller than other page titles */
-  .job-title { font-size: clamp(34px, 5.5vw, 64px); max-width: 20ch; overflow-wrap: anywhere; hyphens: auto; }
-  .job-cta { margin-top: 32px; }
-
-  .job-body { padding-top: clamp(24px, 4vw, 48px); }
-  .job-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
-    gap: clamp(32px, 6vw, 96px);
-    align-items: start;
-  }
-
-  .job-content { color: var(--ink-2); font-size: 16.5px; max-width: 70ch; }
-  .job-content :global(h3) { font-size: clamp(22px, 2.4vw, 28px); margin: 0 0 16px; color: var(--ink); }
-  .job-content :global(h3:not(:first-child)) { margin-top: clamp(36px, 5vw, 56px); padding-top: clamp(28px, 4vw, 40px); border-top: 1px solid var(--line-soft); }
-  .job-content :global(p) { margin-bottom: 10px; }
-  .job-content :global(strong) { color: var(--accent-text); font-weight: 600; }
-  .job-content :global(ul) { margin: 0 0 20px; padding-left: 20px; }
-  .job-content :global(li) { margin-bottom: 6px; }
-  .job-content :global(li::marker) { color: var(--accent); }
-
-  .apply {
-    position: sticky;
-    top: 120px;
-    display: grid;
-    gap: 16px;
-    justify-items: start;
-    padding: clamp(24px, 3vw, 36px);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-  }
-  .apply__title { font-size: 24px; }
-  .apply__text { color: var(--ink-2); font-size: 15.5px; }
-  .apply__contact { color: var(--muted); font-size: 14px; }
-
-  @media (max-width: 900px) {
-    .job-layout { grid-template-columns: 1fr; }
-    .apply { position: static; }
-  }
-</style>
+<JobPage job={Astro.props.job} />

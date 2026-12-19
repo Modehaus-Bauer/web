@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+import VoucherForm from '../components/VoucherForm.astro';
+import { langOf, siteFor, t, href } from '../i18n';
+
+const lang = langOf(Astro);
+const site = siteFor(lang);
+const ui = t(lang);
+
+const v = site.voucher;
+---
+
+<Base title={ui.pages.voucherTitle} description={ui.pages.voucherDescription}>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">{v.eyebrow}</p>
+      <h1 class="h1 page-hero__title voucher-title">{v.title}</h1>
+      <p class="page-hero__text">{v.text}</p>
+    </div>
+  </section>
+
+  <section class="section voucher-page">
+    <div class="container voucher-page__inner">
+      <VoucherForm />
+      <aside class="voucher-steps" aria-label={ui.voucher.howTitle}>
+        <p class="voucher-steps__title">{ui.voucher.howTitle}</p>
+        <ol>
+          {v.steps.map((s) => (
+            <li>
+              <p class="voucher-steps__step">{s.title}</p>
+              <p>{s.text}</p>
+            </li>
+          ))}
+        </ol>
+        <p class="voucher-steps__help">{ui.questions} <a href={`tel:${site.contact.phoneLink}`}>{site.contact.phone}</a></p>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .voucher-title { max-width: 18ch; }
+  .voucher-page { padding-top: clamp(16px, 3vw, 32px); }
+  .voucher-page__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: clamp(32px, 5vw, 72px);
+    align-items: start;
+  }
+  .voucher-steps { position: sticky; top: calc(var(--header-h) + 32px); }
+  .voucher-steps__title { font-family: var(--font-serif); font-size: 20px; font-weight: 600; margin-bottom: 20px; }
+  .voucher-steps ol { list-style: none; margin: 0; padding: 0; counter-reset: step; display: grid; gap: 22px; }
+  .voucher-steps li { counter-increment: step; position: relative; padding-left: 44px; color: var(--ink-2); font-size: 15px; line-height: 1.6; }
+  .voucher-steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--accent);
+    color: var(--accent-text);
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .voucher-steps__step { color: var(--ink); font-weight: 600; margin-bottom: 2px; }
+  .voucher-steps__help { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 15px; color: var(--ink-2); }
+  .voucher-steps__help a { color: inherit; }
+  @media (max-width: 1000px) {
+    .voucher-page__inner { grid-template-columns: 1fr; }
+    .voucher-steps { position: static; }
+  }
+</style>

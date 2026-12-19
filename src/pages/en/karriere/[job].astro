@@ -1,0 +1,12 @@
+---
+/** One page per file in src/content/jobs/, e.g. store-manager.md → /en/karriere/store-manager/ */
+import JobPage from '../../../views/JobPage.astro';
+import { getJobs } from '../../../lib/jobs';
+
+export async function getStaticPaths() {
+  const jobs = await getJobs('en');
+  return jobs.map((job) => ({ params: { job: job.id }, props: { job } }));
+}
+---
+
+<JobPage job={Astro.props.job} />

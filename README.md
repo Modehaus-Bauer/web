@@ -86,3 +86,14 @@ The start page shows the latest 6 posts of @modehaus_bauer. They come from a fre
 - `SITE_URL` and `BASE_PATH` come from the Pages settings automatically. With a custom domain (Settings → Pages → Custom domain) they become that domain and `/`.
 
 One-time setup: Settings → Pages → Source: "GitHub Actions". GitHub pauses scheduled workflows in repositories with no activity for 60 days; a click on "Enable workflow" in the Actions tab turns it back on.
+
+## English version
+
+German stays at the usual addresses; English lives under `/en/` (e.g. `/en/das-haus/`). The DE · EN switch in the
+menu leads to the same page in the other language. Where to edit English texts:
+
+- Page texts: `src/data/site.en.ts` (same structure as `src/data/site.ts`) and `src/data/haus.en.ts` (Das Haus story)
+- Buttons, labels, menu, small notes (both languages): `src/i18n/ui.ts`
+- Events: `src/content/events-en/` and jobs: `src/content/jobs-en/`, one file with the same name as the German one.
+  Only the texts go there. Without an English file, the English page shows the German text.
+- Impressum and Datenschutz stay German only (legally binding); English pages link to them.

@@ -1,8 +1,11 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
-import { site } from '../data/site';
-import { url } from '../lib/url';
+import { langOf, siteFor, t, href } from '../i18n';
+
+const lang = langOf(Astro);
+const site = siteFor(lang);
+const ui = t(lang);
 
 
 const year = new Date().getFullYear();
@@ -17,26 +20,26 @@ const { contact } = site;
       </div>
 
       <div>
-        <h2 class="site-footer__title">Adresse</h2>
+        <h2 class="site-footer__title">{ui.footerAddress}</h2>
         <p>{site.name}<br />{contact.street}<br />{contact.zip} {contact.city}</p>
       </div>
 
       <div>
-        <h2 class="site-footer__title">Öffnungszeiten</h2>
+        <h2 class="site-footer__title">{ui.footerHours}</h2>
         <ul class="site-footer__list">
           {site.openingHours.map((o) => <li><span>{o.days}</span><br />{o.hours}</li>)}
         </ul>
       </div>
 
       <div>
-        <h2 class="site-footer__title">Kontakt</h2>
+        <h2 class="site-footer__title">{ui.footerContact}</h2>
         <ul class="site-footer__list">
           <li><a href={`tel:${contact.phoneLink}`}>{contact.phone}</a></li>
           <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
         </ul>
         <div class="site-footer__social">
           {site.social.map((s) => (
-            <a href={s.url} target="_blank" rel="noopener" aria-label={`${site.name} auf ${s.name}`}>
+            <a href={s.url} target="_blank" rel="noopener" aria-label={`${site.name} ${ui.on(s.name)}`}>
               <Icon name={s.name.toLowerCase() as 'instagram' | 'facebook' | 'linkedin'} size={20} />
             </a>
           ))}
@@ -46,9 +49,9 @@ const { contact } = site;
 
     <div class="site-footer__bottom">
       <p>© {year} {site.name}, {contact.city}</p>
-      <nav aria-label="Rechtliches">
-        <a href={url('impressum/')}>Impressum</a>
-        <a href={url('datenschutz/')}>Datenschutz</a>
+      <nav aria-label={ui.legalNav}>
+        <a href={href('impressum/', 'de')} hreflang="de">{ui.impressum}</a>
+        <a href={href('datenschutz/', 'de')} hreflang="de">{ui.privacy}</a>
       </nav>
     </div>
   </div>

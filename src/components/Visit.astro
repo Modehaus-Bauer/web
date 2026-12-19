@@ -1,7 +1,10 @@
 ---
 import Icon from './Icon.astro';
-import { site } from '../data/site';
-import { url } from '../lib/url';
+import { langOf, siteFor, t, href } from '../i18n';
+
+const lang = langOf(Astro);
+const site = siteFor(lang);
+const ui = t(lang);
 
 const { contact, visit } = site;
 ---
@@ -12,15 +15,15 @@ const { contact, visit } = site;
       <p class="eyebrow">{visit.eyebrow}</p>
       <h2 id="visit-title" class="h2">{visit.title}</h2>
 
-      <p class="open-now" data-open-now hidden><span class="open-now__dot" aria-hidden="true"></span><span data-open-now-text></span></p>
+      <p class="open-now" data-open-now data-lang={lang} hidden><span class="open-now__dot" aria-hidden="true"></span><span data-open-now-text></span></p>
 
       <dl class="visit__list">
         <div>
-          <dt><Icon name="pin" size={20} /> Adresse</dt>
+          <dt><Icon name="pin" size={20} /> {ui.address}</dt>
           <dd>{site.name}<br />{contact.street}<br />{contact.zip} {contact.city}</dd>
         </div>
         <div>
-          <dt><Icon name="clock" size={20} /> Öffnungszeiten</dt>
+          <dt><Icon name="clock" size={20} /> {ui.hours}</dt>
           <dd>
             <table class="hours">
               <tbody>
@@ -32,7 +35,7 @@ const { contact, visit } = site;
           </dd>
         </div>
         <div>
-          <dt><Icon name="phone" size={20} /> Telefon &amp; E-Mail</dt>
+          <dt><Icon name="phone" size={20} /> {ui.phoneEmail}</dt>
           <dd>
             <a href={`tel:${contact.phoneLink}`}>{contact.phone}</a><br />
             <a href={`mailto:${contact.email}`}>{contact.email}</a>
@@ -41,10 +44,10 @@ const { contact, visit } = site;
       </dl>
 
       <div class="visit__actions">
-        <a href={contact.mapsLink} class="btn btn--primary" target="_blank" rel="noopener">Route planen <Icon name="arrow" /></a>
-        <a href={`tel:${contact.phoneLink}`} class="btn btn--ghost">Anrufen <Icon name="phone" /></a>
+        <a href={contact.mapsLink} class="btn btn--primary" target="_blank" rel="noopener">{ui.route} <Icon name="arrow" /></a>
+        <a href={`tel:${contact.phoneLink}`} class="btn btn--ghost">{ui.call} <Icon name="phone" /></a>
         {site.social.map((s) => (
-          <a href={s.url} class="visit__social" target="_blank" rel="noopener" aria-label={`${site.name} auf ${s.name}`}>
+          <a href={s.url} class="visit__social" target="_blank" rel="noopener" aria-label={`${site.name} ${ui.on(s.name)}`}>
             <Icon name={s.name.toLowerCase() as 'instagram' | 'facebook' | 'linkedin'} size={20} />
           </a>
         ))}
@@ -52,7 +55,7 @@ const { contact, visit } = site;
     </div>
 
     <!-- The map only loads after a click, so no data goes to Google before the visitor agrees -->
-    <div class="map" data-reveal style="--reveal-delay: 120ms" data-map={contact.mapsEmbed}>
+    <div class="map" data-reveal style="--reveal-delay: 120ms" data-map={contact.mapsEmbed} data-map-title={ui.mapFrameTitle}>
       <!-- A quiet drawn preview (made here, nothing loaded from outside) -->
       <svg class="map__sketch" viewBox="0 0 600 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <g fill="none" stroke="currentColor" stroke-linecap="round">
@@ -67,8 +70,8 @@ const { contact, visit } = site;
       <span class="map__pin" aria-hidden="true"><Icon name="pin" size={26} /></span>
       <div class="map__consent">
         <p class="map__title">Kirchplatz 16, Bad Rappenau</p>
-        <p class="map__text">Ein Klick lädt die Karte von Google Maps. Dabei werden Daten an Google übertragen, mehr dazu in der <a href={url('datenschutz/')}>Datenschutzerklärung</a>.</p>
-        <button type="button" class="btn btn--ghost" data-map-load>Karte anzeigen <Icon name="map" /></button>
+        <p class="map__text">{ui.mapText} <a href={href('datenschutz/', 'de')} hreflang="de">{ui.mapPrivacy}</a>.</p>
+        <button type="button" class="btn btn--ghost" data-map-load>{ui.mapShow} <Icon name="map" /></button>
       </div>
     </div>
   </div>
@@ -77,13 +80,15 @@ const { contact, visit } = site;
 <script>
   import { initOpenNow } from '../scripts/open-now';
   import { site } from '../data/site';
-  initOpenNow(site.openingHours);
+  import { ui } from '../i18n/ui';
+  const lang = document.querySelector<HTMLElement>('[data-open-now]')?.dataset.lang === 'en' ? 'en' : 'de';
+  initOpenNow(site.openingHours, ui[lang].openNow);
 
   document.querySelectorAll<HTMLElement>('[data-map]').forEach((wrap) => {
     wrap.querySelector('[data-map-load]')?.addEventListener('click', () => {
       const iframe = document.createElement('iframe');
       iframe.src = wrap.dataset.map!;
-      iframe.title = 'Standort Modehaus Bauer auf Google Maps';
+      iframe.title = wrap.dataset.mapTitle ?? '';
       iframe.loading = 'lazy';
       iframe.referrerPolicy = 'no-referrer-when-downgrade';
       wrap.replaceChildren(iframe);

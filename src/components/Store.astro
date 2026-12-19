@@ -1,8 +1,11 @@
 ---
 import { Image } from 'astro:assets';
-import { site } from '../data/site';
+import { langOf, siteFor, t, href } from '../i18n';
 import Icon from './Icon.astro';
-import { url } from '../lib/url';
+
+const lang = langOf(Astro);
+const site = siteFor(lang);
+const ui = t(lang);
 
 const { store } = site;
 ---
@@ -16,7 +19,7 @@ const { store } = site;
       </div>
       <div>
         <p class="body-text">{store.text}</p>
-        <a href={url('das-haus/')} class="link-arrow store__more">Mehr über unser Haus <Icon name="arrow" /></a>
+        <a href={href('das-haus/', lang)} class="link-arrow store__more">{ui.moreAboutHouse} <Icon name="arrow" /></a>
       </div>
     </div>
 

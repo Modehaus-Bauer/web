@@ -1,0 +1,180 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { langOf, hausFor, t, href } from '../i18n';
+import pencilSrc from '../assets/images/haus-bleistift.webp';
+import linesSrc from '../assets/images/haus-linien.webp';
+
+const lang = langOf(Astro);
+const haus = hausFor(lang);
+const ui = t(lang);
+
+// The drawing loads one size of each picture (the colour one matches the finished picture).
+const drawW = 1400;
+const [pencil, lines, color] = await Promise.all([
+  getImage({ src: pencilSrc, width: drawW, format: 'webp', quality: 70 }),
+  getImage({ src: linesSrc, width: drawW, format: 'webp', quality: 70 }),
+  getImage({ src: haus.sketch, width: drawW, format: 'webp', quality: 80 }),
+]);
+---
+
+<Base title={ui.pages.hausTitle} description={ui.pages.hausDescription}>
+  <section class="page-hero haus-hero">
+    <div class="container">
+      <p class="eyebrow">{haus.eyebrow}</p>
+      <h1 class="h1 haus-hero__title">{haus.title} <span class="haus-hero__accent">{haus.titleAccent}</span></h1>
+      <p class="page-hero__text">{haus.intro}</p>
+    </div>
+  </section>
+
+  <!-- The house, large. With motion allowed it stays in place for a while and is sketched as you scroll
+       (src/scripts/haus-drawing.ts); otherwise it is simply the picture. -->
+  <div class="draw-stage" data-draw-stage data-pencil={pencil.src} data-lines={lines.src} data-color={color.src}>
+    <figure class="drawing">
+      <Image class="drawing__picture" src={haus.sketch} alt={haus.sketchAlt} format="webp" quality={80} widths={[640, 960, 1400]} sizes="(max-width: 1400px) 100vw, 1320px" loading="eager" />
+      <canvas class="drawing__canvas" aria-hidden="true"></canvas>
+      <p class="drawing__hint" aria-hidden="true">{ui.keepScrolling}<span></span></p>
+    </figure>
+  </div>
+  <script is:inline>
+    if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      document.querySelector('[data-draw-stage]').classList.add('is-drawing');
+    }
+  </script>
+  <script>
+    import { initHausDrawing } from '../scripts/haus-drawing';
+    const stage = document.querySelector<HTMLElement>('[data-draw-stage]');
+    if (stage?.classList.contains('is-drawing')) initHausDrawing(stage);
+  </script>
+
+  <article class="section story-text" aria-label={ui.ourStory}>
+    <div class="container">
+      <p class="prose prose__lead" data-reveal>{haus.lead}</p>
+      {haus.story.map((b) =>
+        b.kind === 'text' ? (
+          <section class="prose" data-reveal>
+            {b.heading && <h2 class="prose__heading">{b.heading}</h2>}
+            {b.paragraphs.map((p) => <p>{p}</p>)}
+          </section>
+        ) : (
+          <figure class="story-figure" data-reveal>
+            <Image src={b.image} alt={b.alt} widths={[640, 960, 1400]} sizes="(max-width: 900px) 100vw, 860px" style={b.position ? `object-position: ${b.position}` : undefined} />
+            <figcaption>{b.caption}</figcaption>
+          </figure>
+        )
+      )}
+
+      <section class="prose story-closing" data-reveal>
+        <h2 class="prose__heading">{haus.closing.title}</h2>
+        <p>{haus.closing.text}</p>
+        <a class="story-closing__link" href={`${href('', lang)}#besuch`}>{haus.closing.label} <Icon name="arrow" /></a>
+      </section>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .haus-hero__title { max-width: 14ch; }
+  .haus-hero__accent { color: var(--accent); }
+
+  /* The large drawing. Width: the content width, but never taller than the screen allows. */
+  .draw-stage {
+    --w: min(1320px, calc(100vw - 2 * var(--gutter)), calc((100svh - var(--header-h) - 56px) * 1.754));
+    padding-bottom: clamp(24px, 4vw, 48px);
+  }
+  /* "darken" keeps whichever is darker, the drawing or the page: the picture's light paper simply
+     disappears into the page beige (no box), while every line, shade and colour stays as it is. */
+  .drawing { position: relative; width: var(--w); margin: 0 auto; mix-blend-mode: darken; }
+  .drawing :global(.drawing__picture) { display: block; width: 100%; height: auto; }
+  .drawing__canvas { display: none; }
+
+  /* While drawing: the picture waits underneath, the canvas shows the sketch; the figure stays put. */
+  .draw-stage.is-drawing { height: calc(var(--w) * 0.5701 + 230svh); }
+  .is-drawing .drawing { position: sticky; top: calc((100svh + var(--header-h)) / 2 - var(--w) * 0.285); }
+  .is-drawing .drawing__canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+  .is-drawing .drawing :global(.drawing__picture) { opacity: 0; }
+  .is-drawing .drawing.is-done :global(.drawing__picture) { opacity: 1; }
+  .is-drawing .drawing.is-done .drawing__canvas { visibility: hidden; }
+
+  /* A quiet hint under the picture, gone as soon as the drawing gets going */
+  .drawing__hint { display: none; }
+  .is-drawing .drawing__hint {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 20px);
+    transform: translateX(-50%);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    opacity: var(--hint, 1);
+    pointer-events: none;
+  }
+  .drawing__hint span { width: 1px; height: 28px; background: linear-gradient(var(--ink-3), transparent); }
+  @media (prefers-reduced-motion: no-preference) {
+    .drawing__hint span { animation: hint-line 2.4s var(--ease-in-out) infinite; transform-origin: top; }
+  }
+  @keyframes hint-line { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+
+  /* One calm reading column; photos run a little wider than the text. */
+  .prose {
+    max-width: 660px;
+    margin: 0 auto;
+    color: var(--ink-2);
+    font-size: 19px;
+    line-height: 1.7;
+  }
+  .prose + .prose { margin-top: clamp(56px, 7vw, 88px); }
+  .prose p + p { margin-top: 1.1em; }
+  .prose__lead { font-size: 22px; line-height: 1.6; color: var(--ink); }
+  .prose__heading {
+    font-size: clamp(22px, 2.2vw, 27px);
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+
+  .story-figure { max-width: 860px; margin: clamp(56px, 7vw, 88px) auto; }
+  .story-figure :global(img) {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+  .story-figure figcaption { margin-top: 10px; font-size: 14px; color: var(--muted); }
+
+  .story-closing { padding-top: clamp(40px, 5vw, 56px); border-top: 1px solid var(--line); }
+  .story-figure + .story-closing, .prose + .story-closing { margin-top: clamp(64px, 8vw, 104px); }
+  .story-closing__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .story-closing__link:hover { color: var(--ink); }
+
+  @media (max-width: 900px) {
+    /* Phones and tablets: a shorter stretch while it draws */
+    .draw-stage.is-drawing { height: calc(var(--w) * 0.5701 + 110svh); }
+  }
+  @media (max-width: 700px) {
+    /* Phones: the picture runs edge to edge, starts a little closer and settles as it finishes */
+    .draw-stage { --w: 100vw; overflow-x: clip; }
+    .draw-stage.is-drawing { height: calc(var(--w) * 0.5701 + 80svh); }
+    .is-drawing .drawing { --zoom-from: 0.4; transform: scale(var(--zoom, 1.4)); transform-origin: 56% 52%; }
+  }
+  @media (max-width: 700px) {
+    .prose { font-size: 17px; }
+    .prose__lead { font-size: 19px; }
+  }
+</style>

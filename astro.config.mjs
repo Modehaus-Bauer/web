@@ -8,6 +8,12 @@ export default defineConfig({
   base: process.env.BASE_PATH || '/',
   trailingSlash: 'ignore',
   build: { format: 'directory' },
+  // German at the usual addresses, English under /en/. The language comes only from the address.
+  i18n: {
+    defaultLocale: 'de',
+    locales: ['de', 'en'],
+    routing: { prefixDefaultLocale: false, redirectToDefaultLocale: false },
+  },
   devToolbar: { enabled: false },
   // Self-hosted fonts (no Google request). Astro adds preload links and size-matched
   // fallback fonts, so text doesn't jump or change weight while the fonts load.

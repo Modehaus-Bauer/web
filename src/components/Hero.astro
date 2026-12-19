@@ -1,8 +1,11 @@
 ---
 import { Picture } from 'astro:assets';
 import Icon from './Icon.astro';
-import { site } from '../data/site';
-import { url } from '../lib/url';
+import { langOf, siteFor, t, href } from '../i18n';
+
+const lang = langOf(Astro);
+const site = siteFor(lang);
+const ui = t(lang);
 
 const { hero } = site;
 ---
@@ -15,8 +18,8 @@ const { hero } = site;
     </h1>
     <p class="hero__lead">{hero.text}</p>
     <div class="hero__actions">
-      <a href="#geschichte" class="btn btn--primary">Unsere Geschichte <Icon name="arrow" /></a>
-      <a href={url('events/')} class="btn btn--ghost">Aktuelle Events</a>
+      <a href="#geschichte" class="btn btn--primary">{ui.ourStory} <Icon name="arrow" /></a>
+      <a href={href('events/', lang)} class="btn btn--ghost">{ui.upcomingEvents}</a>
     </div>
   </div>
 

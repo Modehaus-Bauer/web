@@ -47,4 +47,29 @@ const jobs = defineCollection({
   }),
 });
 
-export const collections = { events, jobs };
+/**
+ * English versions: a file with the same name in src/content/events-en/ or src/content/jobs-en/.
+ * Only the texts go there; date, times, image and everything else come from the German file.
+ * Without an English file, the English pages show the German text.
+ */
+const eventsEn = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/events-en' }),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string(),
+    time: z.string().optional(),
+    location: z.string().optional(),
+    imageAlt: z.string().optional(),
+  }),
+});
+
+const jobsEn = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/jobs-en' }),
+  schema: z.object({
+    title: z.string(),
+    meta: z.string(),
+    summary: z.string(),
+  }),
+});
+
+export const collections = { events, jobs, eventsEn, jobsEn };

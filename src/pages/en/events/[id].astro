@@ -1,0 +1,12 @@
+---
+/** One page per event file, e.g. 2027-04-15-vip-abend.md → /en/events/2027-04-15-vip-abend/ */
+import EventPage from '../../../views/EventPage.astro';
+import { getAllEvents } from '../../../lib/events';
+
+export async function getStaticPaths() {
+  const events = await getAllEvents('en');
+  return events.map((event) => ({ params: { id: event.id }, props: { event } }));
+}
+---
+
+<EventPage event={Astro.props.event} />

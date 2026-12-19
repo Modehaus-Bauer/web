@@ -6,7 +6,14 @@
  */
 export type Hours = { weekdays: number[]; open: string; close: string };
 
-const DAY_NAMES = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+/** The wording, in the page's language (see openNow in src/i18n/ui.ts) */
+export type OpenNowText = {
+  open: (close: string) => string;
+  today: (open: string) => string;
+  tomorrow: (open: string) => string;
+  on: (day: string, open: string) => string;
+  days: string[];
+};
 
 /** Date and time on the clock in Bad Rappenau right now */
 function berlinNow(now = new Date()) {
@@ -55,15 +62,15 @@ function previewClock(): Clock | null {
   return m ? { y: +m[1], m: +m[2], d: +m[3], minutes: +m[4] * 60 + +m[5] } : null;
 }
 
-export function openNote(hours: Hours[], now: Date | Clock = new Date()): string | null {
+export function openNote(hours: Hours[], text: OpenNowText, now: Date | Clock = new Date()): { text: string; open: boolean } | null {
   const t = now instanceof Date ? berlinNow(now) : now;
   const weekday = new Date(Date.UTC(t.y, t.m - 1, t.d)).getUTCDay();
   const closedToday = weekday === 0 || isHoliday(t.y, t.m, t.d);
 
   const today = closedToday ? undefined : hours.find((h) => h.weekdays.includes(weekday));
   if (today) {
-    if (t.minutes >= toMin(today.open) && t.minutes < toMin(today.close)) return `Jetzt geöffnet · bis ${today.close} Uhr`;
-    if (t.minutes < toMin(today.open)) return `Geschlossen · öffnet heute um ${today.open} Uhr`;
+    if (t.minutes >= toMin(today.open) && t.minutes < toMin(today.close)) return { text: text.open(today.close), open: true };
+    if (t.minutes < toMin(today.open)) return { text: text.today(today.open), open: false };
   }
   // Next opening day (skipping Sundays and holidays)
   for (let ahead = 1; ahead <= 7; ahead++) {
@@ -72,23 +79,22 @@ export function openNote(hours: Hours[], now: Date | Clock = new Date()): string
     if (wd === 0 || isHoliday(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate())) continue;
     const h = hours.find((x) => x.weekdays.includes(wd));
     if (!h) continue;
-    const when = ahead === 1 ? 'morgen' : `am ${DAY_NAMES[wd]}`;
-    return `Geschlossen · öffnet ${when} um ${h.open} Uhr`;
+    return { text: ahead === 1 ? text.tomorrow(h.open) : text.on(text.days[wd], h.open), open: false };
   }
   return null;
 }
 
 /** Fills every [data-open-now] element; refreshes each minute. */
-export function initOpenNow(hours: Hours[]) {
+export function initOpenNow(hours: Hours[], text: OpenNowText) {
   const els = document.querySelectorAll<HTMLElement>('[data-open-now]');
   if (!els.length) return;
   const update = () => {
-    const note = openNote(hours, previewClock() ?? new Date());
+    const note = openNote(hours, text, previewClock() ?? new Date());
     els.forEach((el) => {
       el.hidden = !note;
-      el.classList.toggle('is-open', !!note?.startsWith('Jetzt'));
-      const text = el.querySelector('[data-open-now-text]');
-      if (text) text.textContent = note ?? '';
+      el.classList.toggle('is-open', !!note?.open);
+      const span = el.querySelector('[data-open-now-text]');
+      if (span) span.textContent = note?.text ?? '';
     });
   };
   update();

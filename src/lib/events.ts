@@ -1,6 +1,23 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import type { Lang } from '../i18n';
 
-export type EventEntry = CollectionEntry<'events'>;
+/** An event, with its texts in the page's language. `content` is the file to render for the full text. */
+export type EventEntry = CollectionEntry<'events'> & { content?: CollectionEntry<'events'> | CollectionEntry<'eventsEn'> };
+
+/** Events with their English texts laid over the German ones (German stays where no English file exists) */
+export async function localizeEvents(events: CollectionEntry<'events'>[], lang: Lang): Promise<EventEntry[]> {
+  if (lang === 'de') return events;
+  const en = new Map((await getCollection('eventsEn')).map((e) => [e.id, e]));
+  return events.map((e) => {
+    const t = en.get(e.id);
+    return t ? { ...e, data: { ...e.data, ...t.data }, body: t.body, content: t } : e;
+  });
+}
+
+/** All published events in a language */
+export async function getAllEvents(lang: Lang = 'de'): Promise<EventEntry[]> {
+  return localizeEvents((await getCollection('events')).filter((e) => !e.data.draft), lang);
+}
 
 const TZ = 'Europe/Berlin';
 
@@ -20,19 +37,21 @@ export function lastDay(event: EventEntry): string {
  * The page re-checks this in the browser, so the split stays right
  * even if the site was built a while ago.
  */
-export async function getEvents() {
+export async function getEvents(lang: Lang = 'de') {
   const today = isoDay(new Date());
-  const all = (await getCollection('events')).filter((e) => !e.data.draft);
+  const all = await getAllEvents(lang);
   const byDate = (a: EventEntry, b: EventEntry) => a.data.date.getTime() - b.data.date.getTime();
   const upcoming = all.filter((e) => lastDay(e) >= today).sort(byDate);
   const past = all.filter((e) => lastDay(e) < today).sort((a, b) => byDate(b, a));
   return { upcoming, past };
 }
 
-const fmt = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('de-DE', { timeZone: TZ, ...opts });
+const fmtFor = (lang: Lang) => (opts: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'de-DE', { timeZone: TZ, ...opts });
 
-/** "Samstag, 13. März 2027" or "13. – 15. März 2027" */
-export function formatEventDate(event: EventEntry): string {
+/** "Samstag, 13. März 2027" / "Saturday, March 13, 2027", or a range for multi-day events */
+export function formatEventDate(event: EventEntry, lang: Lang = 'de'): string {
+  const fmt = fmtFor(lang);
   const { date, endDate } = event.data;
   if (!endDate || isoDay(endDate) === isoDay(date)) {
     return fmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(date);
@@ -41,7 +60,8 @@ export function formatEventDate(event: EventEntry): string {
 }
 
 /** Parts for the calendar badge on the cards */
-export function dateBadge(event: EventEntry) {
+export function dateBadge(event: EventEntry, lang: Lang = 'de') {
+  const fmt = fmtFor(lang);
   const d = event.data.date;
   return {
     day: fmt({ day: '2-digit' }).format(d),

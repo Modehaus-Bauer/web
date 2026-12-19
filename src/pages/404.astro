@@ -24,6 +24,9 @@ const links = [
         <ul class="notfound__links">
           {links.map((l) => <li><a href={url(l.href)}>{l.label}</a></li>)}
         </ul>
+        <p class="notfound__en" lang="en">
+          <strong>English:</strong> We could not find this page. <a href={url('en/')}>Go to the English home page</a>.
+        </p>
       </div>
       <div class="notfound__art" aria-hidden="true">
         <Image src={sketch} alt="" widths={[480, 800]} sizes="(max-width: 900px) 100vw, 560px" loading="eager" />
@@ -46,6 +49,8 @@ const links = [
   .notfound__links { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 0; margin: 8px 0 0; }
   .notfound__links a { font-weight: 500; text-decoration: none; border-bottom: 1px solid var(--line); transition: border-color var(--dur-1) var(--ease); }
   .notfound__links a:hover { border-color: var(--accent); }
+  .notfound__en { margin-top: 12px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 15px; color: var(--ink-3); }
+  .notfound__en a { color: var(--ink); }
   @media (max-width: 900px) {
     .notfound__inner { grid-template-columns: 1fr; }
     .notfound__art { order: -1; max-width: 480px; }

@@ -2,53 +2,69 @@
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import { navigation, contactLink } from '../data/navigation';
-import { url } from '../lib/url';
+import { langOf, t, href as langHref, switchHref, languages } from '../i18n';
 
+const lang = langOf(Astro);
+const ui = t(lang);
 const current = Astro.url.pathname.replace(/\/$/, '');
-const home = url('').replace(/\/$/, '');
+const home = langHref('', lang).replace(/\/$/, '');
 const isHome = current === home;
 
 /** "#x" works directly on the start page; elsewhere it has to go to the start page first */
-const href = (h: string) => (h.startsWith('#') ? (isHome ? h : `${url('')}${h}`) : url(h));
+const href = (h: string) => (h.startsWith('#') ? (isHome ? h : `${langHref('', lang)}${h}`) : langHref(h, lang));
 const isActive = (h: string) => {
   if (h.startsWith('#')) return false;
-  const target = url(h).replace(/\/$/, '');
+  const target = langHref(h, lang).replace(/\/$/, '');
   return current === target || current.startsWith(`${target}/`);
 };
+const langLinks = languages.map((l) => ({ lang: l, href: switchHref(Astro.url.pathname, l), label: l.toUpperCase(), name: l === 'de' ? 'Deutsch' : 'English' }));
 ---
 
 <header class="site-header" data-header>
   <div class="container site-header__inner">
-    <a href={url('')} class="site-header__logo" aria-label="Modehaus Bauer, zur Startseite">
+    <a href={langHref('', lang)} class="site-header__logo" aria-label={ui.homeLabel}>
       <Logo />
     </a>
 
-    <nav class="site-nav" aria-label="Hauptnavigation">
+    <nav class="site-nav" aria-label={ui.navMain}>
       <ul>
         {navigation.map((item) => (
           <li>
-            <a href={href(item.href)} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
+            <a href={href(item.href)} aria-current={isActive(item.href) ? 'page' : undefined}>{ui.nav[item.key]}</a>
           </li>
         ))}
       </ul>
-      <a href={href(contactLink.href)} class="btn btn--primary site-nav__cta">{contactLink.label}</a>
+      <div class="lang-switch" role="group" aria-label={ui.language}>
+        {langLinks.map((l, i) => (
+          <>
+            {i > 0 && <span class="lang-switch__dot" aria-hidden="true">·</span>}
+            <a href={l.href} hreflang={l.lang} lang={l.lang} aria-current={l.lang === lang ? 'true' : undefined} aria-label={l.name} data-lang-link>{l.label}</a>
+          </>
+        ))}
+      </div>
+      <a href={href(contactLink.href)} class="btn btn--primary site-nav__cta">{ui.nav.contact}</a>
     </nav>
 
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
-      <span class="sr-only">Menü öffnen</span>
+      <span class="sr-only" data-open-label={ui.menuOpen} data-close-label={ui.menuClose}>{ui.menuOpen}</span>
       <span class="menu-toggle__open"><Icon name="menu" /></span>
       <span class="menu-toggle__close"><Icon name="close" /></span>
     </button>
   </div>
 
   <div class="mobile-menu" id="mobile-menu" data-mobile-menu inert>
-    <nav class="container" aria-label="Mobile Navigation">
+    <nav class="container" aria-label={ui.navMobile} tabindex="-1" data-menu-nav>
       <ul>
         {navigation.map((item, i) => (
-          <li style={`--i: ${i}`}><a href={href(item.href)} aria-current={isActive(item.href) ? 'page' : undefined} data-menu-link>{item.label}</a></li>
+          <li style={`--i: ${i}`}><a href={href(item.href)} aria-current={isActive(item.href) ? 'page' : undefined} data-menu-link>{ui.nav[item.key]}</a></li>
         ))}
-        <li style={`--i: ${navigation.length}`}><a href={href(contactLink.href)} data-menu-link>{contactLink.label}</a></li>
+        <li style={`--i: ${navigation.length}`}><a href={href(contactLink.href)} data-menu-link>{ui.nav.contact}</a></li>
       </ul>
+      <div class="lang-switch lang-switch--mobile" role="group" aria-label={ui.language} style={`--i: ${navigation.length + 1}`}>
+        {langLinks.map((l) => (
+          <a href={l.href} hreflang={l.lang} lang={l.lang} aria-current={l.lang === lang ? 'true' : undefined} data-lang-link>{l.name}</a>
+        ))}
+      </div>
     </nav>
   </div>
 </header>
@@ -68,17 +84,25 @@ const isActive = (h: string) => {
     if (!toggle || !menu) return;
     if (open === (toggle.getAttribute('aria-expanded') === 'true')) return;
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.querySelector('.sr-only')!.textContent = open ? 'Menü schließen' : 'Menü öffnen';
+    const sr = toggle.querySelector<HTMLElement>('.sr-only')!;
+    sr.textContent = (open ? sr.dataset.closeLabel : sr.dataset.openLabel) ?? '';
     menu.inert = !open;
     behind.forEach((el) => (el.inert = open));
     header?.classList.toggle('is-open', open);
     document.documentElement.style.overflow = open ? 'hidden' : '';
-    if (open) menu.querySelector<HTMLElement>('a')?.focus({ preventScroll: true });
+    // Focus moves into the menu (to the list itself, so no outline flashes on a phone tap)
+    if (open) menu.querySelector<HTMLElement>('[data-menu-nav]')?.focus({ preventScroll: true });
     else if (menu.contains(document.activeElement)) toggle.focus({ preventScroll: true });
   };
   toggle?.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
   menu?.querySelectorAll('[data-menu-link]').forEach((a) => a.addEventListener('click', () => setOpen(false)));
   document.addEventListener('keydown', (e) => e.key === 'Escape' && setOpen(false));
+  // Switching language keeps the section you are looking at (#besuch, #gutschein, ...)
+  document.querySelectorAll<HTMLAnchorElement>('[data-lang-link]').forEach((a) =>
+    a.addEventListener('click', () => {
+      if (location.hash) a.hash = location.hash;
+    }),
+  );
   window.matchMedia('(min-width: 1025px)').addEventListener('change', (e) => e.matches && setOpen(false));
 </script>
 
@@ -137,6 +161,37 @@ const isActive = (h: string) => {
   .site-nav ul a[aria-current='page']::after { transform: scaleX(1); }
   .site-nav__cta { padding: 11px 20px; }
 
+  /* Language: a quiet "DE · EN", the current one in ink, the other muted */
+  .lang-switch { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; }
+  .lang-switch a {
+    color: var(--muted);
+    text-decoration: none;
+    padding: 6px 2px;
+    transition: color var(--dur-1) var(--ease);
+  }
+  .lang-switch a:hover { color: var(--ink); }
+  .lang-switch a[aria-current='true'] { color: var(--ink); }
+  .lang-switch__dot { color: var(--line); }
+  .lang-switch--mobile {
+    margin-top: 28px;
+    gap: 10px;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity var(--dur-2) var(--ease), transform var(--dur-2) var(--ease);
+  }
+  .is-open .lang-switch--mobile { opacity: 1; transform: none; transition-delay: calc(60ms + var(--i, 0) * 35ms); }
+  .mobile-menu .lang-switch--mobile a {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 9px 18px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink-3);
+  }
+  .mobile-menu .lang-switch--mobile a[aria-current='true'] { border-color: var(--ink); color: var(--ink); }
+
   .menu-toggle {
     display: none;
     background: none;
@@ -171,6 +226,7 @@ const isActive = (h: string) => {
   }
   .is-open .mobile-menu { opacity: 1; visibility: visible; transition-delay: 0s; }
   .mobile-menu ul { list-style: none; margin: 0; padding: 0; }
+  .mobile-menu nav:focus { outline: none; }
   .mobile-menu li {
     opacity: 0;
     transform: translateY(10px);

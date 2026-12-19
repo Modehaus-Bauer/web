@@ -6,6 +6,7 @@
  * the entry is all-day; without `endTime` it lasts two hours. Multi-day events use `endDate`.
  */
 import { site } from '../data/site';
+import { t, type Lang } from '../i18n';
 import { isoDay, type EventEntry } from './events';
 
 const TZ = 'Europe/Berlin';
@@ -80,12 +81,12 @@ function fold(line: string): string {
 }
 
 /** Plain text of the event for calendar notes */
-function description(event: EventEntry, pageUrl: string): string {
+function description(event: EventEntry, pageUrl: string, lang: Lang): string {
   const body = (event.body ?? '').replace(/^#+\s*/gm, '').replace(/[*_>`]/g, '').replace(/\n{3,}/g, '\n\n').trim();
-  return [event.data.summary, body, `Mehr Infos: ${pageUrl}`].filter(Boolean).join('\n\n');
+  return [event.data.summary, body, `${t(lang).calMoreInfo}: ${pageUrl}`].filter(Boolean).join('\n\n');
 }
 
-export function icsFor(event: EventEntry, pageUrl: string, host: string): string {
+export function icsFor(event: EventEntry, pageUrl: string, host: string, lang: Lang = 'de'): string {
   const t = eventTimes(event);
   const when = t.allDay
     ? [`DTSTART;VALUE=DATE:${dayStamp(t.startDay)}`, `DTEND;VALUE=DATE:${dayStamp(t.endDayExclusive)}`]
@@ -102,7 +103,7 @@ export function icsFor(event: EventEntry, pageUrl: string, host: string): string
     ...when,
     `SUMMARY:${esc(`${event.data.title} · ${site.name}`)}`,
     `LOCATION:${esc(eventLocation(event))}`,
-    `DESCRIPTION:${esc(description(event, pageUrl))}`,
+    `DESCRIPTION:${esc(description(event, pageUrl, lang))}`,
     `URL:${pageUrl}`,
     'END:VEVENT',
     'END:VCALENDAR',
@@ -111,14 +112,14 @@ export function icsFor(event: EventEntry, pageUrl: string, host: string): string
 }
 
 /** Opens Google Calendar with the event filled in (only when the visitor clicks it) */
-export function googleCalendarUrl(event: EventEntry, pageUrl: string): string {
+export function googleCalendarUrl(event: EventEntry, pageUrl: string, lang: Lang = 'de'): string {
   const t = eventTimes(event);
   const dates = t.allDay ? `${dayStamp(t.startDay)}/${dayStamp(t.endDayExclusive)}` : `${stamp(t.start)}/${stamp(t.end)}`;
   const u = new URL('https://calendar.google.com/calendar/render');
   u.searchParams.set('action', 'TEMPLATE');
   u.searchParams.set('text', `${event.data.title} · ${site.name}`);
   u.searchParams.set('dates', dates);
-  u.searchParams.set('details', description(event, pageUrl));
+  u.searchParams.set('details', description(event, pageUrl, lang));
   u.searchParams.set('location', eventLocation(event));
   u.searchParams.set('ctz', TZ);
   return u.toString();

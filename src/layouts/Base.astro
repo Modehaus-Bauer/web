@@ -2,8 +2,8 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { site } from '../data/site';
 import { url } from '../lib/url';
+import { langOf, siteFor, t, switchHref, languages, hasEnglish } from '../i18n';
 import { getImage, Font } from 'astro:assets';
 
 interface Props {
@@ -13,6 +13,9 @@ interface Props {
   shareImage?: ImageMetadata;
 }
 
+const lang = langOf(Astro);
+const site = siteFor(lang);
+const ui = t(lang);
 const { title, description = site.description, shareImage } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.slogan}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -22,20 +25,27 @@ const share = shareImage
 ---
 
 <!doctype html>
-<html lang="de">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {hasEnglish(Astro.url.pathname) && (
+      <>
+        {languages.map((l) => <link rel="alternate" hreflang={l} href={new URL(switchHref(Astro.url.pathname, l), Astro.site)} />)}
+        <link rel="alternate" hreflang="x-default" href={new URL(switchHref(Astro.url.pathname, 'de'), Astro.site)} />
+      </>
+    )}
     <Font cssVariable="--font-sans" preload />
     <Font cssVariable="--font-serif" preload={[{ weight: '600' }]} />
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
     <meta name="theme-color" content="#f5f4f0" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="de_DE" />
+    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'de_DE'} />
+    <meta property="og:locale:alternate" content={lang === 'en' ? 'de_DE' : 'en_US'} />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -48,7 +58,7 @@ const share = shareImage
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body>
-    <a href="#inhalt" class="skip-link">Zum Inhalt springen</a>
+    <a href="#inhalt" class="skip-link">{ui.skip}</a>
     <Header />
     <main id="inhalt">
       <slot />

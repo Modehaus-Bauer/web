@@ -6,7 +6,7 @@
 import Icon from './Icon.astro';
 import { googleCalendarUrl } from '../lib/calendar';
 import { lastDay, type EventEntry } from '../lib/events';
-import { url } from '../lib/url';
+import { langOf, t, href } from '../i18n';
 
 interface Props {
   event: EventEntry;
@@ -14,24 +14,26 @@ interface Props {
   variant?: 'compact' | 'full';
 }
 const { event, variant = 'full' } = Astro.props;
-const pageUrl = new URL(url(`events/${event.id}/`), Astro.site).href;
-const ics = url(`events/${event.id}.ics`);
+const lang = langOf(Astro);
+const ui = t(lang);
+const pageUrl = new URL(href(`events/${event.id}/`, lang), Astro.site).href;
+const ics = href(`events/${event.id}.ics`, lang);
 const fileName = `${event.id}.ics`;
 ---
 
 {variant === 'compact' ? (
   <a class="cal-compact" href={ics} download={fileName} data-calendar data-event-end={lastDay(event)}>
-    <Icon name="calendar" size={16} strokeWidth={1.8} /> In den Kalender
+    <Icon name="calendar" size={16} strokeWidth={1.8} /> {ui.calCompact}
   </a>
 ) : (
   <div class="cal" data-calendar data-event-end={lastDay(event)}>
-    <p class="cal__title">Zum Kalender hinzufügen</p>
+    <p class="cal__title">{ui.calTitle}</p>
     <div class="cal__buttons">
       <a class="btn btn--primary cal__btn" href={ics} download={fileName}>
         <Icon name="calendar" size={18} /> Apple / Outlook
       </a>
-      <a class="btn btn--ghost cal__btn" href={googleCalendarUrl(event, pageUrl)} target="_blank" rel="noopener">
-        Google Kalender
+      <a class="btn btn--ghost cal__btn" href={googleCalendarUrl(event, pageUrl, lang)} target="_blank" rel="noopener">
+        {ui.calGoogle}
       </a>
     </div>
   </div>
