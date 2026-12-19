@@ -37,3 +37,11 @@ document.querySelectorAll<HTMLElement>('[data-events-upcoming]').forEach((upcomi
     document.querySelectorAll<HTMLElement>('[data-events-empty]').forEach((el) => (el.hidden = false));
   }
 });
+
+// "Add to calendar" only makes sense for events that are still ahead
+document.querySelectorAll<HTMLElement>('[data-calendar][data-event-end]').forEach((el) => {
+  if ((el.dataset.eventEnd ?? '') < today) {
+    el.hidden = true;
+    el.closest('[data-event-detail]')?.querySelector<HTMLElement>('[data-event-over]')?.removeAttribute('hidden');
+  }
+});

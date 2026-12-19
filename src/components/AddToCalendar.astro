@@ -1,0 +1,58 @@
+---
+/**
+ * "Zum Kalender hinzufügen": an .ics file (Apple, Outlook, phones) and a Google Calendar link.
+ * Hidden automatically once the event is over (see the script on the pages that use it).
+ */
+import Icon from './Icon.astro';
+import { googleCalendarUrl } from '../lib/calendar';
+import { lastDay, type EventEntry } from '../lib/events';
+import { url } from '../lib/url';
+
+interface Props {
+  event: EventEntry;
+  /** compact: one small link (event cards) · full: both options (detail page) */
+  variant?: 'compact' | 'full';
+}
+const { event, variant = 'full' } = Astro.props;
+const pageUrl = new URL(url(`events/${event.id}/`), Astro.site).href;
+const ics = url(`events/${event.id}.ics`);
+const fileName = `${event.id}.ics`;
+---
+
+{variant === 'compact' ? (
+  <a class="cal-compact" href={ics} download={fileName} data-calendar data-event-end={lastDay(event)}>
+    <Icon name="calendar" size={16} strokeWidth={1.8} /> In den Kalender
+  </a>
+) : (
+  <div class="cal" data-calendar data-event-end={lastDay(event)}>
+    <p class="cal__title">Zum Kalender hinzufügen</p>
+    <div class="cal__buttons">
+      <a class="btn btn--primary cal__btn" href={ics} download={fileName}>
+        <Icon name="calendar" size={18} /> Apple / Outlook
+      </a>
+      <a class="btn btn--ghost cal__btn" href={googleCalendarUrl(event, pageUrl)} target="_blank" rel="noopener">
+        Google Kalender
+      </a>
+    </div>
+  </div>
+)}
+
+<style>
+  .cal { display: grid; gap: 12px; }
+  .cal__title { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+  .cal__buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+  .cal__btn { flex: 1 1 auto; justify-content: center; }
+  .cal-compact {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent-text);
+    text-decoration: none;
+  }
+  .cal-compact:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+  [data-calendar][hidden] { display: none; }
+</style>

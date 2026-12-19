@@ -1,9 +1,9 @@
 ---
-import Base from '../layouts/Base.astro';
-import EventCard from '../components/EventCard.astro';
-import Icon from '../components/Icon.astro';
-import { site } from '../data/site';
-import { getEvents } from '../lib/events';
+import Base from '../../layouts/Base.astro';
+import EventCard from '../../components/EventCard.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../data/site';
+import { getEvents } from '../../lib/events';
 
 const { upcoming, past } = await getEvents();
 const p = site.eventsPage;
@@ -58,7 +58,7 @@ const instagram = site.social.find((s) => s.name === 'Instagram');
 </Base>
 
 <script>
-  import '../scripts/events-fixup';
+  import '../../scripts/events-fixup';
   // Keep the counter in step if the script above moved an event to the past
   const count = document.querySelectorAll('[data-events-upcoming] [data-event-item]').length;
   const el = document.querySelector('[data-upcoming-count]');

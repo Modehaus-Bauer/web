@@ -16,8 +16,11 @@ const events = defineCollection({
       date: z.coerce.date(),
       /** Last day, only for events that run over several days */
       endDate: z.coerce.date().optional(),
-      /** Free text, e.g. "ab 10 Uhr" or "18 – 22 Uhr" */
+      /** Free text shown on the site, e.g. "ab 10 Uhr" or "18 – 22 Uhr" */
       time: z.string().optional(),
+      /** For "add to calendar": start and end as HH:MM, e.g. "18:00". Without startTime the event is all-day. */
+      startTime: z.string().regex(/^\d{1,2}:\d{2}$/).optional(),
+      endTime: z.string().regex(/^\d{1,2}:\d{2}$/).optional(),
       /** Defaults to the store address */
       location: z.string().optional(),
       /** One or two sentences for the event card */
