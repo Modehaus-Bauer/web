@@ -83,9 +83,8 @@ export const siteEn: DeepPartial<Site> = {
   },
 
   brands: {
-    eyebrow: 'Brands',
-    title: 'A carefully curated selection',
-    allLink: 'See all brands',
+    eyebrow: 'Our brands',
+    allLink: 'All brands',
   },
 
   brandsPage: {

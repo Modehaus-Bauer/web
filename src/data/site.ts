@@ -161,11 +161,11 @@ export const site = {
     ],
   },
 
+  /** The quiet logo strip right under the house drawing on the start page */
   brands: {
-    eyebrow: 'Marken',
-    title: 'Ein sorgfältig kuratiertes Sortiment',
-    allLink: 'Alle Marken ansehen',
-    /** The brands we carry, in the order of the logo band on the start page.
+    eyebrow: 'Unsere Marken',
+    allLink: 'Alle Marken',
+    /** The brands we carry, in the order of the logo strip on the start page.
      *  gender: which departments carry the brand (a brand in both shows up twice on /marken/).
      *  Logo files live in src/assets/brands/ (see the README there). */
     items: brands,

@@ -1,112 +1,128 @@
 ---
-import { langOf, siteFor, t, href } from '../i18n';
+/**
+ * A quiet strip of brand logos right under the house drawing on the start page:
+ * small, soft gray, drifting very slowly (it stops on hover; with reduced motion it is a calm, wrapping row).
+ */
 import { brandLogoImage } from '../lib/brands';
 import Icon from './Icon.astro';
+import { langOf, siteFor, href } from '../i18n';
 
 const lang = langOf(Astro);
 const site = siteFor(lang);
-const ui = t(lang);
-
 const { brands } = site;
-// Split the list into two rows that run in opposite directions
-const half = Math.ceil(brands.list.length / 2);
-const rows = [brands.list.slice(0, half), brands.list.slice(half)];
 
-const items = await Promise.all(brands.list.map(async (name) => {
-  const logo = await brandLogoImage(name);
-  return { name, logo, scale: logo?.scale ?? '1' };
-}));
-const byName = new Map(items.map((i) => [i.name, i]));
+const items = await Promise.all(
+  brands.list.map(async (name) => {
+    const logo = await brandLogoImage(name);
+    return { name, logo, scale: logo?.scale ?? '1' };
+  }),
+);
 ---
 
-<section id="marken" class="section section--alt brands" aria-labelledby="brands-title">
-  <div class="container">
-    <div class="section-head section-head--center" data-reveal>
-      <p class="eyebrow">{brands.eyebrow}</p>
-      <h2 id="brands-title" class="h2">{brands.title}</h2>
-    </div>
-  </div>
+<section id="marken" class="brand-strip" aria-labelledby="brand-strip-title">
+  <div class="container brand-strip__inner">
+    <p id="brand-strip-title" class="brand-strip__eyebrow">{brands.eyebrow}</p>
 
-  <ul class="sr-only">
-    {brands.list.map((b) => <li>{b}</li>)}
-  </ul>
+    <ul class="sr-only">
+      {brands.list.map((b) => <li>{b}</li>)}
+    </ul>
 
-  <div class="marquee" aria-hidden="true" data-reveal>
-    {rows.map((row, i) => (
-      <div class:list={['marquee__row', { 'marquee__row--reverse': i === 1 }]}>
-        <div class="marquee__track">
-          {[...row, ...row].map((name) => {
-            const { logo, scale } = byName.get(name)!;
-            return (
-              <span class:list={['marquee__item', { 'marquee__item--logo': logo }]}>
-                {logo ? (
-                  <img class="marquee__logo" src={logo.src} width={logo.width} height={logo.height} alt="" loading="lazy" decoding="async" style={`--logo-scale: ${scale}`} />
-                ) : (
-                  name
-                )}
-              </span>
-            );
-          })}
-        </div>
+    <div class="brand-strip__marquee" aria-hidden="true">
+      <div class="brand-strip__track">
+        {[0, 1].map((copy) =>
+          items.map(({ name, logo, scale }) => (
+            <span class="brand-strip__item" data-copy={copy}>
+              {logo ? (
+                <img src={logo.src} width={logo.width} height={logo.height} alt="" loading="lazy" decoding="async" style={`--logo-scale: ${scale}`} />
+              ) : (
+                <span class="brand-strip__name">{name}</span>
+              )}
+            </span>
+          )),
+        )}
       </div>
-    ))}
-  </div>
+    </div>
 
-  <div class="container brands__more">
-    <a href={href('marken/', lang)} class="link-arrow">{brands.allLink} <Icon name="arrow" /></a>
+    <a class="brand-strip__all" href={href('marken/', lang)}>{brands.allLink} <Icon name="arrow" size={14} /></a>
   </div>
 </section>
 
 <style>
-  .brands { overflow: hidden; }
-  .brands__more { display: flex; justify-content: center; margin-top: clamp(28px, 4vw, 44px); }
-  .marquee {
+  .brand-strip {
+    padding-block: clamp(18px, 2.5vw, 30px) clamp(8px, 1.5vw, 16px);
+  }
+  .brand-strip__inner {
     display: grid;
-    gap: clamp(12px, 2vw, 24px);
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-            mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(20px, 3vw, 44px);
   }
-  .marquee__row { overflow: hidden; }
-  .marquee__track {
-    display: flex;
-    width: max-content;
-    animation: marquee 70s linear infinite;
+  .brand-strip__eyebrow,
+  .brand-strip__all {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
   }
-  .marquee__row--reverse .marquee__track { animation-direction: reverse; animation-duration: 80s; }
-  .marquee:hover .marquee__track { animation-play-state: paused; }
-  .marquee__item {
+  .brand-strip__eyebrow { color: var(--muted); }
+  .brand-strip__all {
     display: inline-flex;
     align-items: center;
-    font-family: var(--font-serif);
-    font-size: clamp(26px, 3.6vw, 46px);
-    font-weight: 500;
-    white-space: nowrap;
-    color: var(--ink);
-    padding-inline: clamp(20px, 2.4vw, 36px);
+    gap: 6px;
+    color: var(--ink-3);
+    text-decoration: none;
     transition: color var(--dur-1) var(--ease);
   }
-  .marquee__item::after {
-    content: '';
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--accent);
-    margin-left: clamp(40px, 4.8vw, 72px);
+  .brand-strip__all:hover { color: var(--ink); }
+  .brand-strip__all :global(svg) { transition: transform var(--dur-1) var(--ease); }
+  .brand-strip__all:hover :global(svg) { transform: translateX(3px); }
+
+  .brand-strip__marquee {
+    overflow: hidden;
+    /* soft fade at both ends */
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
   }
-  .marquee__row--reverse .marquee__item { color: var(--ink-3); font-weight: 500; }
-  .marquee__item--logo { min-height: clamp(44px, 5vw, 64px); }
-  .marquee__logo {
+  .brand-strip__track { display: flex; width: max-content; align-items: center; }
+  .brand-strip__item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    padding-inline: clamp(18px, 2.2vw, 30px);
+  }
+  .brand-strip__item img {
     display: block;
-    height: calc(clamp(22px, 2.6vw, 34px) * var(--logo-scale, 1));
+    height: calc(17px * var(--logo-scale, 1));
     width: auto;
-    max-width: clamp(110px, 12vw, 170px);
+    max-width: 110px;
     object-fit: contain;
     filter: brightness(0);
-    opacity: 0.85;
+    opacity: 0.38;
+    transition: opacity var(--dur-2) var(--ease);
   }
-  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .brand-strip__name { font-family: var(--font-serif); font-size: 17px; color: var(--muted); white-space: nowrap; }
 
+  @media (prefers-reduced-motion: no-preference) {
+    .brand-strip__track { animation: brand-drift 140s linear infinite; }
+    .brand-strip__marquee:hover .brand-strip__track { animation-play-state: paused; }
+    .brand-strip__marquee:hover img { opacity: 0.6; }
+  }
+  @keyframes brand-drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
   @media (prefers-reduced-motion: reduce) {
-    .marquee__track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; }
+    /* one calm row that wraps, no second copy */
+    .brand-strip__track { width: auto; flex-wrap: wrap; justify-content: center; row-gap: 6px; }
+    .brand-strip__item[data-copy='1'] { display: none; }
+    .brand-strip__marquee { -webkit-mask-image: none; mask-image: none; }
+  }
+
+  @media (max-width: 700px) {
+    /* Phones: the two small words share one line, the slim strip runs below */
+    .brand-strip__inner { grid-template-columns: 1fr auto; row-gap: 12px; }
+    .brand-strip__marquee { grid-column: 1 / -1; grid-row: 2; }
+    .brand-strip__item { height: 34px; padding-inline: 16px; }
+    .brand-strip__item img { height: calc(15px * var(--logo-scale, 1)); max-width: 92px; }
+    .brand-strip__track { animation-duration: 110s; }
   }
 </style>
