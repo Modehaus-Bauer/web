@@ -133,12 +133,6 @@ export const site = {
         imagePosition: 'center 20%',
       },
     ],
-    facts: [
-      { value: '100+', label: 'Jahre am Kirchplatz' },
-      { value: '1.000\u00a0m²', label: 'Verkaufsfläche' },
-      { value: '25+', label: 'ausgewählte Marken' },
-      { value: '15+', label: 'Mitarbeiter im Team' },
-    ],
   },
 
   store: {

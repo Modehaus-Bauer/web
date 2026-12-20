@@ -55,12 +55,6 @@ export const siteEn: DeepPartial<Site> = {
         imageAlt: 'Karin and Frank Bauer at Modehaus Bauer',
       },
     ],
-    facts: [
-      { label: 'years on Kirchplatz' },
-      { value: '1,000\u00a0m²', label: 'of retail space' },
-      { label: 'selected brands' },
-      { label: 'people in our team' },
-    ],
   },
 
   store: {

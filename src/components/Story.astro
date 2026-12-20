@@ -35,18 +35,6 @@ const { story } = site;
       ))}
     </div>
 
-    <dl class="facts" data-reveal>
-      {story.facts.map((fact) => (
-        <div class="fact">
-          <dt class="sr-only">{fact.label}</dt>
-          <dd>
-            <span class="fact__value">{fact.value}</span>
-            <span class="fact__label" aria-hidden="true">{fact.label}</span>
-          </dd>
-        </div>
-      ))}
-    </dl>
-
     <div class="story__more">
       <a href={href('das-haus/', lang)} class="link-arrow">{ui.moreAboutHouse} <Icon name="arrow" /></a>
     </div>
@@ -54,7 +42,7 @@ const { story } = site;
 </section>
 
 <style>
-  .story__more { display: flex; justify-content: center; margin-top: clamp(32px, 4vw, 48px); }
+  .story__more { display: flex; justify-content: center; margin-top: clamp(56px, 7vw, 96px); }
   .story__intro {
     display: grid;
     grid-template-columns: 1fr 1.15fr;
@@ -95,26 +83,11 @@ const { story } = site;
   }
   .chapter__title { margin-bottom: 16px; }
 
-  .facts {
-    margin: clamp(72px, 10vw, 140px) 0 0;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    border-top: 1px solid var(--line);
-  }
-  .fact { padding: 28px 24px 0 0; }
-  .fact + .fact { padding-left: 24px; border-left: 1px solid var(--line); }
-  .fact dd { margin: 0; display: grid; gap: 6px; }
-  .fact__value { font-family: var(--font-serif); font-size: clamp(32px, 4vw, 52px); font-weight: 600; line-height: 1.1; }
-  .fact__label { color: var(--ink-3); font-size: 15px; }
-
   @media (max-width: 900px) {
     .story__intro, .chapter { grid-template-columns: 1fr; }
     .chapter--flip .chapter__media { order: 0; }
     .chapter__media { margin-right: 18px; }
     .chapter__media :global(img) { aspect-ratio: 4 / 3; }
     .chapter--flip .chapter__media { margin: 0 0 0 18px; }
-    .facts { grid-template-columns: 1fr 1fr; }
-    .fact:nth-child(3) { border-left: 0; padding-left: 0; }
-    .fact:nth-child(n + 3) { border-top: 1px solid var(--line); margin-top: 28px; }
   }
 </style>
